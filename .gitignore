@@ -1,0 +1,4 @@
+# Local / Personal Documents
+local-docs/
+# User-specific files
+.obsidian/
