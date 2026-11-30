@@ -364,14 +364,69 @@ This section defines every device used in the design: what it is, how it behaves
 
 Each count follows directly from the simplified equations in Sections 5 and 6. Shared product terms are built once and reused, for example Q3·Q0 is used in both T3 and the carry, and B'D' and CD' are each shared by several decoder segments.
 
-___
-## Truth Tables 
+---
 
-**Units counter (BCD, mod-10)**
+# Truth & State Tables
 
-T flip-flops are used because adding an enable is then a single AND gate. D flip-flops would need a multiplexer per bit. This comparison is a good rationale paragraph.
+This section gives the truth table or state table for the whole system and for each block. Combinational blocks (detector, control, decoders) have truth tables; sequential blocks (counter, latch) have state tables, and the counter also has excitation tables, which are needed to design it from T flip-flops. The tables are simplified in Section 6.
 
-**State and excitation table (T = Q xor Q+, which is 1 when the bit must change)**
+## 5.1 Notation
+
+| Symbol | Meaning |
+|---|---|
+| **T** | Trigger input (1 = heart rate changed, 0 = normal) |
+| **CLK** | 1 Hz clock |
+| **Q3 Q2 Q1 Q0** | Units digit flip-flops (Q3 = most significant bit) |
+| **U1 U0** | Tens digit flip-flops (U1 = most significant bit) |
+| **T0–T3, TU0, TU1** | Toggle inputs of the units and tens flip-flops (not to be confused with the trigger T) |
+| **EN** | Count enable (1 = count, 0 = freeze) |
+| **C** | Carry from the units digit to the tens digit |
+| **CLR** | Asynchronous clear for all flip-flops |
+| **DET** | Limit detector output (1 at a count of 21) |
+| **S, R** | Set and reset inputs of the alert latch |
+| **ALERT** | Alert latch output, drives the LED |
+| **A B C D** | Inputs of the units decoder, where A = Q3, B = Q2, C = Q1, D = Q0 |
+| **a–g** | 7-segment display segments |
+| **X** | Don't-care (the input combination never occurs) |
+
+## 5.2 Complete system
+
+This table shows how the whole system responds to the trigger, the current count and the alert. It summarises the behaviour that the individual block tables below must produce.
+
+| T | Present count | ALERT | Next count (after clock edge) | Next ALERT | Display | Meaning |
+|---|---|---|---|---|---|---|
+| 0 | any | any | 00 (immediately) | 0 | 00 | Heart rate normal: counter and alert cleared |
+| 1 | 00–19 | 0 | present + 1 | 0 | 00–19 | Counting, no alert yet |
+| 1 | 20 | 0 | 21 | 1 | 20 → 21 | Limit exceeded: alert set |
+| 1 | 21 | 1 | 21 | 1 | 21 | Count frozen, alert held on |
+
+Counts 22–99 can never occur, because the count freezes at 21 (A4).
+
+## 5.3 T flip-flop characteristic and excitation tables
+
+The **characteristic table** gives the next state for each input:
+
+| T | Q | Q+ | Action |
+|---|---|---|---|
+| 0 | 0 | 0 | Hold |
+| 0 | 1 | 1 | Hold |
+| 1 | 0 | 1 | Toggle |
+| 1 | 1 | 0 | Toggle |
+
+The **excitation table** works the other way: it gives the T input needed to move from the present state Q to a required next state Q+. It is used to fill in the counter's excitation tables below.
+
+| Q | Q+ | T |
+|---|---|---|
+| 0 | 0 | 0 |
+| 0 | 1 | 1 |
+| 1 | 0 | 1 |
+| 1 | 1 | 0 |
+
+In short, T = 1 exactly when the bit must change (T = Q ⊕ Q+).
+
+## 5.4 Units counter (BCD, mod-10): state and excitation table
+
+Each row gives the present state, the next state, and the T input each flip-flop needs (from Section 5.3). The table is for EN = 1. When EN = 0, every T input is 0 and the counter holds its state.
 
 | Count | Q3Q2Q1Q0  | Next        | T3  | T2  | T1  | T0  |
 | ----- | --------- | ----------- | --- | --- | --- | --- |
@@ -386,6 +441,111 @@ T flip-flops are used because adding an enable is then a single AND gate. D flip
 | 8     | 1000      | 1001        | 0   | 0   | 0   | 1   |
 | 9     | 1001      | 0000        | 1   | 0   | 0   | 1   |
 | 10-15 | 1010-1111 | never occur | X   | X   | X   | X   |
+
+States 10–15 can never occur in BCD, so they are don't-cares.
+
+## 5.5 Carry: detecting units = 9
+
+The tens digit must advance only when the units digit rolls over from 9 to 0. Among the valid BCD values 0–9, Q3 = 1 only for 8 and 9, and of those only 9 has Q0 = 1:
+
+| Units digit | Q3 | Q0 | Units = 9 |
+|---|---|---|---|
+| 0–7 | 0 | any | 0 |
+| 8 | 1 | 0 | 0 |
+| 9 | 1 | 1 | 1 |
+
+So the carry only needs Q3 and Q0, combined with the enable: C = 1 when EN = 1 and the units digit is 9.
+
+## 5.6 Tens counter (0–2): state and excitation table
+
+| C | U1U0 | Next U1U0 | TU1 | TU0 | Note |
+|---|---|---|---|---|---|
+| 0 | any | same | 0 | 0 | No carry: hold |
+| 1 | 00 | 01 | 0 | 1 | 09 → 10 |
+| 1 | 01 | 10 | 1 | 1 | 19 → 20 |
+| 1 | 10 | — | X | X | Would be 29 → 30, which never occurs |
+| 1 | 11 | — | X | X | Unused state (tens digit never reaches 3) |
+
+## 5.7 Limit detector (count = 21)
+
+With the count frozen at 21, the only reachable counts with a tens digit of 2 are 20 and 21. They differ only in Q0, and the tens digit is 2 exactly when U1 = 1. So only U1 and Q0 need to be checked, not all eight bits:
+
+| Count | U1  | Q0  | DET |
+| ----- | --- | --- | --- |
+| 0–19  | 0   | any | 0   |
+| 20    | 1   | 0   | 0   |
+| 21    | 1   | 1   | 1   |
+
+## 5.8 Alert latch (NOR SR latch)
+
+**Latch state table:**
+
+| S | R | Q (ALERT) next | Q' | Action |
+|---|---|---|---|---|
+| 0 | 0 | Q (unchanged) | Q' (unchanged) | Hold |
+| 0 | 1 | 0 | 1 | Reset |
+| 1 | 0 | 1 | 0 | Set |
+| 1 | 1 | — | — | Forbidden (both outputs 0) |
+
+**How the latch is connected:** S = DET, R = T'.
+
+| T | DET | S | R | ALERT | Meaning |
+|---|---|---|---|---|---|
+| 0 | 0 | 0 | 1 | 0 | Heart rate normal: alert cleared |
+| 1 | 0 | 0 | 0 | unchanged | Counting (or frozen with the alert already on) |
+| 1 | 1 | 1 | 0 | 1 | Count reached 21: alert set |
+| 0 | 1 | — | — | — | Cannot occur |
+
+The forbidden input S = R = 1 never occurs. R = 1 needs T = 0, and T = 0 clears the counter immediately, so DET (and therefore S) is already 0.
+
+## 5.9 Control
+
+| T   | ALERT | Action                  | CLR | EN  |
+| --- | ----- | ----------------------- | --- | --- |
+| 0   | X     | Clear counter and latch | 1   | X   |
+| 1   | 0     | Count                   | 0   | 1   |
+| 1   | 1     | Freeze at 21            | 0   | 0   |
+
+EN is a don't-care when T = 0, because the asynchronous clear overrides the clock.
+
+## 5.10 Units BCD-to-7-segment decoder
+
+Inputs A B C D are Q3 Q2 Q1 Q0 (A = MSB). Outputs are active-high for a common-cathode display, and 9 is drawn with segment d lit (A9).
+
+| Digit | ABCD      | a   | b   | c   | d   | e   | f   | g   |
+| ----- | --------- | --- | --- | --- | --- | --- | --- | --- |
+| 0     | 0000      | 1   | 1   | 1   | 1   | 1   | 1   | 0   |
+| 1     | 0001      | 0   | 1   | 1   | 0   | 0   | 0   | 0   |
+| 2     | 0010      | 1   | 1   | 0   | 1   | 1   | 0   | 1   |
+| 3     | 0011      | 1   | 1   | 1   | 1   | 0   | 0   | 1   |
+| 4     | 0100      | 0   | 1   | 1   | 0   | 0   | 1   | 1   |
+| 5     | 0101      | 1   | 0   | 1   | 1   | 0   | 1   | 1   |
+| 6     | 0110      | 1   | 0   | 1   | 1   | 1   | 1   | 1   |
+| 7     | 0111      | 1   | 1   | 1   | 0   | 0   | 0   | 0   |
+| 8     | 1000      | 1   | 1   | 1   | 1   | 1   | 1   | 1   |
+| 9     | 1001      | 1   | 1   | 1   | 1   | 0   | 1   | 1   |
+| 10-15 | 1010-1111 | X   | X   | X   | X   | X   | X   | X   |
+
+## 5.11 Tens BCD-to-7-segment decoder
+
+The tens digit only shows 0, 1 or 2, so this decoder has just two inputs (U1 U0). State 11 never occurs and is a don't-care.
+
+| Digit | U1U0 | a | b | c | d | e | f | g |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 00 | 1 | 1 | 1 | 1 | 1 | 1 | 0 |
+| 1 | 01 | 0 | 1 | 1 | 0 | 0 | 0 | 0 |
+| 2 | 10 | 1 | 1 | 0 | 1 | 1 | 0 | 1 |
+| — | 11 | X | X | X | X | X | X | X |
+
+---
+
+# Simplification
+
+%% DRAFT: this is the K-map and equation content moved from the old "Truth Tables" section. It still needs to be completed and tidied as Section 6. %%
+
+**Units counter (BCD, mod-10)**
+
+T flip-flops are used because adding an enable is then a single AND gate. D flip-flops would need a multiplexer per bit. This comparison is a good rationale paragraph.
 
 **K-maps (rows Q3Q2, columns Q1Q0 in Gray order 00, 01, 11, 10)**
 
@@ -426,67 +586,21 @@ The tens digit only holds 0, 1, 2 (state 11 is unused), so 2 flip-flops are enou
 
 The units digit is 9 exactly when **Q3·Q0 = 1**. Among counts 0-9 no other count has both bits set, so those two bits are enough. The carry is **C = EN · Q3 · Q0**.
 
-| Tens (U1U0) | Next when C = 1               | TU1 | TU0 |
-| ----------- | ----------------------------- | --- | --- |
-| 00          | 01                            | 0   | 1   |
-| 01          | 10                            | 1   | 1   |
-| 10          | unreachable (29 never occurs) | X   | X   |
-| 11          | unused                        | X   | X   |
-
 **Simplification:** TU0 = C (the don't-cares let it be 1 in every row). TU1 = C · U0 (U0 alone covers state 01 and the don't-care 11).
 
 **Part 3: Limit detector (count = 21)**
 
 Reachable states with the tens digit = 2 are only 20 and 21, because the count freezes at 21. So, the full 8-bit comparison collapses to:
 
-**D = U1 · Q0**
-
-| Count | U1  | Q0  | D   |
-| ----- | --- | --- | --- |
-| 0-19  | 0   | any | 0   |
-| 20    | 1   | 0   | 0   |
-| 21    | 1   | 1   | 1   |
+**DET = U1 · Q0**
 
 **Part 4: Alert latch (NOR SR latch) and control**
 
-**Latch:** S = D (detector), R = T'.
-
-| S   | R   | Q+        |
-| --- | --- | --------- |
-| 0   | 0   | hold      |
-| 0   | 1   | 0         |
-| 1   | 0   | 1         |
-| 1   | 1   | forbidden |
-
-The forbidden case never occurs. S = 1 needs count 21, which needs T = 1. R = 1 needs T = 0, and T = 0 has already cleared the counter.
-
-**Control table:**
-
-| T   | ALERT | Action                  | CLR | EN  |
-| --- | ----- | ----------------------- | --- | --- |
-| 0   | X     | clear counter and latch | 1   | X   |
-| 1   | 0     | count                   | 0   | 1   |
-| 1   | 1     | freeze at 21            | 0   | 0   |
+**Latch:** S = DET (detector), R = T'.
 
 Equations: **CLR = T'** (drives the flip-flops' asynchronous clear) and **EN = ALERT'**. Because EN comes from the latch, the count stops the instant the latch sets. This is done instead of gating the clock, to avoid glitches.
 
 **Part 5: BCD to 7-segment decoder (inputs A B C D, A = MSB)**
-
-Assumptions: common-cathode, active-high outputs, and a 9 that includes segment d. State this in your assumptions, because some textbooks drop d from the 9.
-
-| Digit | ABCD      | a   | b   | c   | d   | e   | f   | g   |
-| ----- | --------- | --- | --- | --- | --- | --- | --- | --- |
-| 0     | 0000      | 1   | 1   | 1   | 1   | 1   | 1   | 0   |
-| 1     | 0001      | 0   | 1   | 1   | 0   | 0   | 0   | 0   |
-| 2     | 0010      | 1   | 1   | 0   | 1   | 1   | 0   | 1   |
-| 3     | 0011      | 1   | 1   | 1   | 1   | 0   | 0   | 1   |
-| 4     | 0100      | 0   | 1   | 1   | 0   | 0   | 1   | 1   |
-| 5     | 0101      | 1   | 0   | 1   | 1   | 0   | 1   | 1   |
-| 6     | 0110      | 1   | 0   | 1   | 1   | 1   | 1   | 1   |
-| 7     | 0111      | 1   | 1   | 1   | 0   | 0   | 0   | 0   |
-| 8     | 1000      | 1   | 1   | 1   | 1   | 1   | 1   | 1   |
-| 9     | 1001      | 1   | 1   | 1   | 1   | 0   | 1   | 1   |
-| 10-15 | 1010-1111 | X   | X   | X   | X   | X   | X   | X   |
 
 **Worked K-map: segment a (rows AB, columns CD in order 00, 01, 11, 10)**
 
