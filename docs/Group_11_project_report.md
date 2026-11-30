@@ -34,12 +34,12 @@ This project designs the digital logic for that device and simulates it in Logis
 
 ## 1.2 System inputs, outputs and memory
 
-| Signal | Type | Description |
-|---|---|---|
-| **T** (trigger) | Input (switch) | 1 = the heart rate has changed, 0 = the heart rate is normal |
-| **CLK** (clock) | Input (1 Hz clock) | One pulse per second; this is the system's time base |
+| Signal              | Type                              | Description                                                                                                           |
+| ------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **T** (trigger)     | Input (switch)                    | 1 = the heart rate has changed, 0 = the heart rate is normal                                                          |
+| **CLK** (clock)     | Input (1 Hz clock)                | One pulse per second; this is the system's time base                                                                  |
 | **Seconds display** | Output (two 7-segment LED digits) | Shows how long, in seconds, the new heart rate has lasted (tens digit and units digit), from 00 up to a maximum of 99 |
-| **ALERT** | Output (LED) | Turns on at a count of 21 (more than 20 seconds) and stays on until T returns to 0 |
+| **ALERT**           | Output (LED)                      | Turns on at a count of 21 (more than 20 seconds) and stays on until T returns to 0                                    |
 
 The circuit also has to **remember** two things:
 
@@ -466,10 +466,14 @@ a = U0', b = 1, c = U1', d = U0', e = U0', f = U1'·U0', g = U1
 
 Segment b is permanently on because digits 0, 1 and 2 all use it. This is why a separate small tens decoder is worth it, and it is the "optional saving" the project guide hints at.
 
+---
+## Limitations and Improvements
 
+**Limitations**
+- The application Logisim is not easy to 
 
 ---
-**Reference
+**Reference** 
 
 Burch, C. (n.d.). _Logisim: Library reference_. [http://www.cburch.com/logisim/docs.html](http://www.cburch.com/logisim/docs.html)
 
