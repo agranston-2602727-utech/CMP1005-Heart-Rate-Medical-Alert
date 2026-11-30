@@ -837,6 +837,97 @@ Segment b is permanently on because digits 0, 1 and 2 all use it, so it is tied 
 | Tens decoder | a = d = e = U0'; b = 1; c = U1'; f = (U1 + U0)'; g = U1 |
 
 ---
+
+# Logic Diagrams
+
+The circuit was built in Logisim-evolution as one project file with a separate subcircuit for each block. Each subcircuit was built directly from the final equations in Section 6.8 and tested on its own before being connected in the main circuit. Pin labels use the names from Section 5.1. The diagrams below were exported with **File → Export Image**.
+
+%% Images go in docs/images/ with the file names used below. Export them from Logisim once each subcircuit is built (see local-docs/Logic Diagram Build Guide.md). %%
+
+| Figure | Subcircuit | Block | Equations from |
+|---|---|---|---|
+| 7.1 | `decoder_units` | Units BCD-to-7-segment decoder | 6.6 |
+| 7.2 | `decoder_tens` | Tens BCD-to-7-segment decoder | 6.7 |
+| 7.3 | `units_counter` | Units BCD counter and carry | 6.1, 6.2 |
+| 7.4 | `tens_counter` | Tens counter (0–2) | 6.3 |
+| 7.5 | `detector` | Limit detector | 6.4 |
+| 7.6 | `alert_latch` | Alert latch | 6.5 |
+| 7.7 | `control` | Control (clear and enable) | 6.5 |
+| 7.8 | `main` | Complete system | All |
+
+## 7.1 Units BCD-to-7-segment decoder
+
+![Figure 7.1: Units BCD-to-7-segment decoder](images/fig7-1-decoder-units.png)
+*Figure 7.1: `decoder_units` subcircuit*
+
+**Inputs:** A, B, C, D (= Q3, Q2, Q1, Q0). **Outputs:** segments a–g.
+
+Three NOT gates produce B', C' and D'. The nine product terms (BD, B'D', C'D', CD, B'C, CD', BC', BD' and BC'D) are each built once from an AND gate, and each output is fanned out to every segment that uses it. One OR gate per segment then forms the sum. In total the decoder uses 8 AND2, 1 AND3, 7 OR and 3 NOT gates.
+
+## 7.2 Tens BCD-to-7-segment decoder
+
+![Figure 7.2: Tens BCD-to-7-segment decoder](images/fig7-2-decoder-tens.png)
+*Figure 7.2: `decoder_tens` subcircuit*
+
+**Inputs:** U1, U0. **Outputs:** segments a–g.
+
+U0' (one NOT gate) drives segments a, d and e. U1' (one NOT gate) drives c. Segment f is a single NOR gate, (U1 + U0)'. Segment g is wired straight from U1, and segment b is tied to a constant 1.
+
+## 7.3 Units BCD counter and carry
+
+![Figure 7.3: Units BCD counter and carry](images/fig7-3-units-counter.png)
+*Figure 7.3: `units_counter` subcircuit*
+
+**Inputs:** CLK, EN, CLR. **Outputs:** Q3, Q2, Q1, Q0 and the carry C.
+
+Four rising-edge T flip-flops share the same clock, which makes the counter synchronous. CLR drives every flip-flop's asynchronous reset (R). The toggle inputs follow Section 6.1: T0 = EN, T1 = EN·Q3'·Q0, T2 = EN·Q1·Q0 and T3 = EN·(Q2·Q1·Q0 + Q3·Q0). The Q3·Q0 term is built once and shared between T3 and the carry, C = EN·Q3·Q0. This subcircuit uses 3 AND3, 3 AND2, 1 OR2 and 1 NOT gate.
+
+## 7.4 Tens counter
+
+![Figure 7.4: Tens counter](images/fig7-4-tens-counter.png)
+*Figure 7.4: `tens_counter` subcircuit*
+
+**Inputs:** CLK, C, CLR. **Outputs:** U1, U0.
+
+Two T flip-flops on the same clock as the units digit, with R driven by CLR. TU0 is wired straight from the carry C, and TU1 = C·U0 uses one AND2 gate. The tens digit therefore advances only on the clock edge where the units digit rolls over from 9 to 0.
+
+## 7.5 Limit detector
+
+![Figure 7.5: Limit detector](images/fig7-5-detector.png)
+*Figure 7.5: `detector` subcircuit*
+
+**Inputs:** U1, Q0. **Output:** DET.
+
+A single AND2 gate: DET = U1·Q0. Only two bits are needed because the count freezes at 21, so 21 is the only reachable count with U1 = 1 and Q0 = 1 (Section 6.4).
+
+## 7.6 Alert latch
+
+![Figure 7.6: Alert latch](images/fig7-6-alert-latch.png)
+*Figure 7.6: `alert_latch` subcircuit*
+
+**Inputs:** S (= DET), R (= T'). **Outputs:** ALERT (Q) and ALERT_N (Q').
+
+Two cross-coupled NOR gates. Each gate's output feeds back into one input of the other gate, which is what lets the circuit remember one bit. ALERT drives the LED, and ALERT_N provides the counter's enable.
+
+## 7.7 Control
+
+![Figure 7.7: Control](images/fig7-7-control.png)
+*Figure 7.7: `control` subcircuit*
+
+**Inputs:** T, ALERT_N. **Outputs:** CLR, R, EN.
+
+One NOT gate forms T', which drives both CLR (the counters' asynchronous reset) and R (the latch reset). EN is wired straight from ALERT_N. The clock is never gated; the enable acts only through the flip-flops' T inputs.
+
+## 7.8 Complete system
+
+![Figure 7.8: Complete system](images/fig7-8-main.png)
+*Figure 7.8: `main`, the complete Heart-Rate Medical Alert circuit*
+
+The main circuit connects the subcircuits as shown in the block diagram (Figure 1.1). The trigger switch T and the 1 Hz clock are on the left. The control block drives the counters' clear and enable. The units and tens counters feed their decoders, which drive the two 7-segment displays (tens on the left, units on the right). The detector reads U1 and Q0 and sets the alert latch, whose output lights the ALERT LED and, through ALERT_N, freezes the count at 21.
+
+**Totals for the complete system:** 6 T flip-flops, 13 AND2, 4 AND3, 8 OR, 7 NOT and 3 NOR2 gates, 1 constant, 2 7-segment displays, 1 LED, 1 input pin and 1 clock (Section 4.4).
+
+---
 **Reference
 
 Burch, C. (n.d.). _Logisim: Library reference_. [http://www.cburch.com/logisim/docs.html](http://www.cburch.com/logisim/docs.html)
