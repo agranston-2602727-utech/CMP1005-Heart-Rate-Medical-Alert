@@ -34,12 +34,12 @@ This project designs the digital logic for that device and simulates it in Logis
 
 ## 1.2 System inputs, outputs and memory
 
-| Signal              | Type                              | Description                                                                                                           |
-| ------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| **T** (trigger)     | Input (switch)                    | 1 = the heart rate has changed, 0 = the heart rate is normal                                                          |
-| **CLK** (clock)     | Input (1 Hz clock)                | One pulse per second; this is the system's time base                                                                  |
-| **Seconds display** | Output (two 7-segment LED digits) | Shows how long, in seconds, the new heart rate has lasted (tens digit and units digit), from 00 up to a maximum of 99 |
-| **ALERT**           | Output (LED)                      | Turns on at a count of 21 (more than 20 seconds) and stays on until T returns to 0                                    |
+| Signal | Type | Description |
+|---|---|---|
+| **T** (trigger) | Input (switch) | 1 = the heart rate has changed, 0 = the heart rate is normal |
+| **CLK** (clock) | Input (1 Hz clock) | One pulse per second; this is the system's time base |
+| **Seconds display** | Output (two 7-segment LED digits) | Shows how long, in seconds, the new heart rate has lasted (tens digit and units digit), from 00 up to 21, where it stops |
+| **ALERT** | Output (LED) | Turns on at a count of 21 (more than 20 seconds) and stays on until T returns to 0 |
 
 The circuit also has to **remember** two things:
 
@@ -53,15 +53,15 @@ The system is divided into six blocks. Each one is built as a separate Logisim s
 ```
               +-----------------+
  T (switch) ->| CONTROL / RESET |------ clear (T') ------+-----------------+
-              | (incl. hold at  |                        |                 |
-              |  99 detector)   |                        |                 |
-              +-----------------+                        |                 |
+  ALERT ----->| EN = ALERT'     |                        |                 |
+ (from latch) +-----------------+                        |                 |
                       | enable                           v                 v
                       +------------------------->+----------------+  +-------------+
- CLK (1 Hz) ------------------------------------>| SECONDS        |  | ALERT LATCH |--> ALERT LED
-                                                 | COUNTER (BCD,  |  +-------------+
-                                                 | synchronous,   |         ^ set
-                                                 | T flip-flops)  |         |
+ CLK (1 Hz) ------------------------------------>| SECONDS        |  | ALERT LATCH |--> ALERT (LED,
+                                                 | COUNTER (BCD,  |  |             |    and back to
+                                                 | synchronous,   |  |             |    CONTROL)
+                                                 | T flip-flops)  |  +-------------+
+                                                 |                |         ^ set
                                                  | tens  | units  |         |
                                                  +-------+--------+         |
                                                     |        |              |
@@ -92,13 +92,13 @@ The main design decisions and the reasons for them are summarised below. Section
 
 **Why a synchronous counter built from T flip-flops.** In a ripple (asynchronous) counter, each flip-flop is clocked by the one before it, so the delays add up and the counter briefly passes through wrong values, for example 1010 on its way from 9 back to 0. Those short glitches could flash on the display or falsely trigger the limit detector. In a synchronous counter, all the flip-flops share the 1 Hz clock and change at the same moment, so the count never passes through wrong values. It takes more design work (a state table, an excitation table and K-maps), but that work shows exactly how the counter was derived. We chose T flip-flops because, on each clock tick, a counter bit only ever does one of two things: it toggles or it stays the same. A T flip-flop does exactly that, so its excitation table is simple and the input equations stay small. JK flip-flops would need two inputs per flip-flop, and twice as many K-maps.
 
-**Why the tens digit uses four flip-flops.** Because the count runs from 00 to 99 (see below), the tens digit must show every digit from 0 to 9. Ten states need four flip-flops, since three flip-flops only give 2³ = 8 states. This makes the tens digit the same mod-10 counter as the units digit, so it is designed once and reused; the tens digit is simply only allowed to advance when the units digit is at 9. We considered a two-flip-flop tens digit, which is enough to show 0, 1 and 2 and would suit a counter that stopped at the alert. We rejected it because the display could then not show how long the changed heart rate lasted beyond the alert.
+**Why the tens digit uses only two flip-flops.** Because the count stops at 21 (see below), the tens digit only ever shows 0, 1 or 2. Three states fit in two flip-flops (2² = 4 states, with the fourth unused and treated as a don't-care). We considered reusing the four-flip-flop mod-10 counter for the tens digit, which would let the display count all the way to 99, but rejected it: it costs two extra flip-flops and their input logic for values the device never needs to show. Fewer flip-flops also means a smaller, lower-power circuit for a wearable. The smaller tens digit also allows a much smaller tens decoder (Section 5).
 
 **Why the alert fires at a count of 21.** The brief says the alert must be raised only if the change lasts *more than* 20 seconds. At a count of 20 the change has lasted 20 seconds, which is not more than 20, so the alert is raised at 21. This also holds up when timing is taken into account. The first clock pulse after T turns on can arrive at any point within the first second, so 20 pulses may span slightly less than 20 seconds, while 21 pulses always span more than 20 seconds. Raising the alert at 21 is therefore faithful to the brief and errs on the side of avoiding false alarms.
 
-**Why the count holds at 99.** After the alert fires, the count keeps going so that the display continues to show how long the changed heart rate has lasted. Two digits can only show up to 99, so the counter needs a rule for what happens next. Letting it wrap around to 00 would need no extra logic, but the display would then claim the change had lasted 0 seconds when it had really lasted over 100, which is misleading on a medical device. We therefore hold the count at 99. A small detector recognizes the count 99 and switches off the counter's enable. The enable is built into the toggle logic of the flip-flops rather than stopping the clock with an AND gate, because gating a clock can produce partial pulses (glitches) that clock the counter at the wrong time.
+**Why the count freezes at 21.** Once the alert fires, its job is done: the limit has been exceeded and the alert is latched on. We therefore stop the count at 21, so the display shows the exact point at which the alert was raised. The counter's enable comes straight from the alert latch (EN = ALERT'), so the count stops the instant the latch sets, with no extra detector. The enable is built into the toggle logic of the flip-flops rather than stopping the clock with an AND gate, because gating a clock can produce partial pulses (glitches) that clock the counter at the wrong time. We considered letting the count continue to 99 and either wrapping to 00 or holding at 99. Wrapping would make the display misleading, and both options need a full 0–9 tens digit and extra logic. Freezing also simplifies the limit detector, because once the count can never pass 21, only two bits are needed to recognise it (Section 5).
 
-**Why the alert uses a latch, cleared when T returns to 0.** The limit detector recognizes one specific count (21), so its output is 1 for only one second. A medical alert that switched itself off after one second would be easy to miss. A latch stores the fact that the limit was reached and keeps the alert LED on for as long as the changed heart rate continues, even as the count moves past 21. When T returns to 0, the latch is cleared together with the counter. We considered a separate acknowledge button to clear the alert, but rejected it: it adds an extra input and extra logic, and the brief links the reset directly to the heart rate returning to normal.
+**Why the alert uses a latch, cleared when T returns to 0.** The limit detector recognizes one specific count (21), so its output is 1 for only one second. A medical alert that switched itself off after one second would be easy to miss. A latch stores the fact that the limit was reached and keeps the alert LED on for as long as the changed heart rate continues. Its output also freezes the counter at 21. When T returns to 0, the latch is cleared together with the counter. We considered a separate acknowledge button to clear the alert, but rejected it: it adds an extra input and extra logic, and the brief links the reset directly to the heart rate returning to normal.
 
 **Why the reset is driven by the trigger.** By design, whenever the heart rate returns to normal, whether before or after the 20-second limit, the system resets. T = 0 already means "back to normal", so the same signal is used to clear both the counter and the alert latch. This is done with an **asynchronous clear**: flip-flops in Logisim-evolution have a **Reset** pin that is active-high, so when it is 1 the flip-flop goes to 0 straight away, without waiting for the clock. The trigger therefore only needs to be inverted:
 
@@ -110,16 +110,35 @@ That one inverter connects to the Reset pin of every counter flip-flop and to th
 
 **Why logic is kept to a minimum.** The device is meant to be worn, so fewer gates and flip-flops mean a smaller, cheaper and lower-power circuit. Every block is therefore simplified with Boolean algebra and Karnaugh maps (Section 6).
 
-<<<<<<< HEAD
-%% TODO before finalising the Introduction — these choices are still open and should be stated once decided (details go in §2 and §3):
-- A1: does the alert fire at count 20 or 21 ("more than 20 s")?
-- A3: what clears the alert latch: T returning to 0, or a separate acknowledge button?
-- A4: after the alert, does the count keep going, freeze, or wrap at 99?
-- Counter style: synchronous or ripple, and which flip-flop type (D / JK / T)?
-- How many flip-flops the tens digit needs (depends on A1/A4)
-%%
+## 1.4 Summary of operation
+
+1. While T = 0, the counter is held at 00 and the alert is off.
+2. When T becomes 1, the counter adds one on every clock pulse, so the display shows how many seconds the changed heart rate has lasted.
+3. If T returns to 0 before the count reaches 21, the counter clears to 00 and no alert is given. This is the false-alarm guard.
+4. When the count reaches 21, the limit detector sets the alert latch and the ALERT LED turns on.
+5. The latch also disables the counter, so the display freezes at 21 while the alert stays on.
+6. When T returns to 0, the counter and the alert latch are both cleared, and the system is ready for the next change.
+
 ---
-## Design Rationale 
+
+# Assumptions
+
+| #       | Decision                                        | Our assumption                                                                                                                                                                                               | Reason                                                                                                                                                                                                                                                                                  |
+| ------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A1**  | What does "more than 20 s" mean exactly?        | The alert is raised when the count reaches **21**, not 20.                                                                                                                                                   | "More than 20" excludes 20 itself. Also, the first clock pulse can arrive at any point in the first second, so 20 pulses can take slightly under 20 s, while 21 pulses always take more than 20 s. This is the faithful reading of the brief and guards against false alarms.           |
+| **A2**  | Clock rate                                      | The clock runs at **1 Hz**, so one clock cycle = one second. In Logisim-evolution the Clock component's default is 1 tick high and 1 tick low (2 ticks per cycle), so the tick frequency is set to **2 Hz**. | One count per second means the display reads directly in seconds with no conversion. The rate is proven by timing 20 counts against a stopwatch (test T8).                                                                                                                              |
+| **A3**  | Once the alert fires, does it stay on?          | **Yes. The alert is latched** and stays on until **T returns to 0**, which clears it. There is no separate acknowledge button.                                                                               | A real medical alert must not switch itself off after one second, which is all the detector's output lasts. Clearing it with T matches the brief, which links the reset to the heart rate returning to normal, and costs no extra input.                                                |
+| **A4**  | What happens to the count after the alert?      | The count **freezes at 21**. The counter's enable comes from the latch: EN = ALERT'.                                                                                                                         | The display then shows exactly where the limit was crossed. The tens digit only ever needs 0, 1 or 2, so it needs just two flip-flops, and the limit detector only needs two bits. Counting on to 99 would need a full 0–9 tens digit, and wrapping 99 → 00 would make the display lie. |
+| **A5**  | What happens if T drops to 0 for a single tick? | **Full reset**: the count clears to 00, as the brief requires.                                                                                                                                               | The brief says the system resets when the heart rate returns to its earlier state. We accept that a one-second dropout restarts the 20-second wait. This is discussed as a limitation in Section 9.                                                                                     |
+| **A6**  | Display type                                    | **Two 7-segment LED digits** (tens and units), each driven by our own decoder.                                                                                                                               | The brief allows LCD or LED. 7-segment LEDs need no controller, suit a small wearable, and are a standard Logisim component. Using our own decoder (not the Hex Digit Display) meets the brief's requirement to build combinational functions ourselves.                                |
+| **A7**  | Extra inputs                                    | **None.** The only inputs are the trigger switch T and the clock. There is no master reset or acknowledge button.                                                                                            | T already acts as the reset (CLR = T'), so an extra button would add complexity without adding a needed function. Every input we have, we can explain.                                                                                                                                  |
+| **A8**  | Starting state at power-on                      | The system starts with **T = 0**.                                                                                                                                                                            | With T = 0, CLR = 1 holds every flip-flop at 0 and resets the alert latch, so the system always starts at 00 with the alert off. No separate power-on reset circuit is needed.                                                                                                          |
+| **A9**  | 7-segment display type                          | **Common-cathode, active-high** segments (1 = segment on). The digit 9 is drawn **with segment d** lit.                                                                                                      | This matches the Logisim 7-Segment Display. Textbooks differ on whether 9 uses segment d, so we state our choice; it changes the decoder truth table and K-map for d.                                                                                                                   |
+| **A10** | Trigger signal quality                          | The switch gives a **clean 0 or 1** with no contact bounce.                                                                                                                                                  | In simulation, a switch is ideal. A physical switch or real sensor would need debouncing and signal conditioning (Section 9).                                                                                                                                                           |
+
+---
+
+# Design Rationale
 
 The scenario that was chosen by our group was scenario one. The design rationale explains why a particular component or circuit arrangement was selected instead of another possible approach. Each design decision should consider the system's requirements, accuracy, efficiency, reliability, cost and physical size.
 
@@ -141,45 +160,49 @@ An alternative would be to use multiple inputs or a more complex sensor arrangem
 
 **Design rationale:**
 
-A digital counter was selected because the system must keep track of elapsed time and remember its current count until the heart rate returns to normal or the 20-second threshold is reached.
+A digital counter was selected because the system must keep track of elapsed time and remember its current count until the heart rate returns to normal or the alert is raised at a count of 21 (A1).
 
 A sequential circuit is necessary because the system must retain information about previous clock pulses. A purely combinational circuit would not be suitable because it cannot store the elapsed time.
 
-A counter was preferred overusing multiple individual timing circuits because it provides a simpler, more organised and cost-effective way of tracking the 20-second period.
+A counter was preferred over using multiple individual timing circuits because it provides a simpler, more organised and cost-effective way of tracking the 20-second period.
+
+The counter is a synchronous BCD counter built from T flip-flops: four flip-flops for the units digit (0–9) and two for the tens digit (0–2). It freezes at 21 when the alert is raised (A4), so the tens digit never needs more than three states. The reasons for BCD, the synchronous style and the T flip-flop are given in Section 1.3.
 
 **3. Output – Two-Digit Display**
 
-**Proposed design:** Use a two-digit seven-segment display or an equivalent LCD display to show the elapsed time in seconds.
+**Proposed design:** Use two seven-segment LED digits (tens and units), each driven by our own BCD-to-7-segment decoder, to show the elapsed time in seconds (A6).
 
 **Design rationale:**
 
-A two-digit display was selected because the system only needs to display the elapsed time from 00 to 20 seconds. This provides sufficient information without requiring a larger display.
+A two-digit display was selected because the system only needs to display the elapsed time from 00 to 21 seconds, where the count freezes (A4). This provides sufficient information without requiring a larger display. Seven-segment LEDs were chosen over an LCD because each digit needs only seven on/off signals and no controller chip.
 
 Using two digits makes the information easy for the wearer to read while keeping the overall device compact.
 
 An alternative would be to use a larger display with additional information, but this would increase power consumption, physical size and implementation complexity without being necessary for the stated requirements.
 
-**4. Output – Alert System (LED/Buzzer)**
+**4. Output – Alert System (LED)**
 
-**Proposed design:** Use an LED and/or buzzer that activates when the counter reaches the 20-second threshold.
+**Proposed design:** Use an LED, driven by an SR latch, that turns on when the count reaches 21 (more than 20 seconds, A1) and stays on until T returns to 0 (A3).
 
 **Design rationale:**
 
 An LED or buzzer was selected to provide a clear warning when the heart rate fluctuation continues beyond the permitted 20-second period.
 
-The alert is connected to the counter's output so that it only activates when the required threshold is reached. This prevents the system from immediately generating an alert whenever a fluctuation occurs.
+The alert is connected to the counter's output through the limit detector and the alert latch, so that it only activates when the required threshold is reached. This prevents the system from immediately generating an alert whenever a fluctuation occurs. The latch keeps the LED on after the detector's one-second pulse has ended.
 
-Using an LED and buzzer provides both visual and audible notification. However, if the device must minimise power consumption and component count, using only an LED could be a suitable alternative.
+Using an LED and a buzzer together would provide both visual and audible notification. We chose an LED only, because the device must minimise power consumption and component count, and a buzzer is not available in every version of Logisim. A buzzer or vibration motor is noted as an improvement in Section 9.
 
 **5. Control – Automatic Reset**
 
-**Proposed design:** Reset the counter whenever T returns to 0 before the 20-second threshold is reached.
+**Proposed design:** Reset the counter and the alert latch whenever T returns to 0, whether before or after the alert (CLR = T'), and stop the counter once the alert is raised (EN = ALERT').
 
 **Design rationale:**
 
 An automatic reset mechanism was selected to ensure that temporary heart rate fluctuations do not accumulate over time and cause false alarms.
 
-When T returns to 0, the counter clears and returns to its initial state (00). If another fluctuation occurs, the system starts counting again from zero.
+When T returns to 0, the counter clears and returns to its initial state (00), and the alert latch is cleared. If another fluctuation occurs, the system starts counting again from zero. The reset needs only one NOT gate, because the flip-flops' asynchronous clear is active-high and T' is 1 exactly when the system must reset.
+
+Once the alert is raised, the latch output disables the counter so the display freezes at 21. The enable is built into the flip-flops' toggle inputs rather than gating the clock, which avoids clock glitches.
 
 This approach ensures that the system only considers continuous fluctuations rather than separate fluctuations occurring at different times.
 
@@ -200,34 +223,61 @@ A more complex design could provide additional features, but these would increas
 | **Circuit section** | **Proposed design**       | **Main reason for selection**                     |
 | ------------------- | ------------------------- | ------------------------------------------------- |
 | Input               | Single digital input (T)  | Simplifies fluctuation detection.                 |
-| Memory              | Digital counter           | Tracks elapsed time and stores the count.         |
-| Display             | Two-digit LCD/LED display | Clearly displays elapsed seconds.                 |
-| Alert               | LED and/or buzzer         | Provides notification after 20 seconds.           |
-| Control             | Automatic reset           | Prevents separate fluctuations from accumulating. |
+| Memory              | Synchronous BCD counter (6 T flip-flops) | Tracks elapsed time and stores the count. |
+| Display             | Two 7-segment LED digits with our own decoders | Clearly displays elapsed seconds (00–21). |
+| Alert               | LED driven by an SR latch | Turns on at a count of 21 (more than 20 seconds) and stays on until T = 0. |
+| Control             | Automatic reset (CLR = T') and freeze (EN = ALERT') | Prevents separate fluctuations from accumulating; stops the count once the alert is raised. |
 | Overall design      | Compact digital circuit   | Reduces size, cost and power consumption.         |
 
-**Important design consideration:** Since the requirement states that the alert should only activate when the fluctuation lasts more than 20 seconds, the counter and alert logic must be designed accordingly. If the counter starts at 00, the alert should activate after the 20-second interval has been exceeded, rather than immediately when the count first reaches 20.
+**Important design consideration:** Since the requirement states that the alert should only activate when the fluctuation lasts more than 20 seconds, the counter and alert logic must be designed accordingly. Since the counter starts at 00, the alert activates once the 20-second interval has been exceeded, at a count of 21, rather than when the count first reaches 20 (A1).
 
 Also, this is a conceptual digital circuit. A practical medical device would require an actual heart-rate sensor, signal filtering and clinical validation rather than relying on a simple switch.
 
 
---- 
-## Input devices
+---
 
-### 1. Trigger switch (T): Input pin or Button, 1 unit
+# Devices & Components
 
-- **What it is:** a manual input that outputs logic 1 or 0 (Burch, n.d.).
-- **Role:** stands in for the heart-rate sensor. T = 1 means "heart rate has changed", T = 0 means "back to normal". The brief allows a switch in the first phase .
+This section defines every device used in the design: what it is, how it behaves, how many are used and where. All devices are components in Logisim-evolution. The gates are used to build our own counter logic, decoders, detector and latch, as the brief requires (5a-vi); no library counters, decoders or Hex Digit Displays are used.
 
-### 2. Clock: Logisim Clock component, 1 unit
+## 4.1 Component summary
+
+| # | Component | Symbol | What it does | Qty | Where it is used |
+|---|---|---|---|---|---|
+| 1 | Input pin (toggle switch) | Square box with a 0/1 value | Supplies a steady logic 0 or 1 that the user switches | 1 | Trigger T (stands in for the heart-rate sensor) |
+| 2 | Clock | Square box with a square-wave mark | Produces a regular 0/1 square wave | 1 | 1 Hz time base for all flip-flops |
+| 3 | T flip-flop (with asynchronous clear) | Rectangle with inputs T, clock (triangle) and R; outputs Q and Q' | Holds its value when T = 0 and toggles when T = 1, on the clock edge; R forces Q = 0 | 6 | Seconds counter: 4 for the units digit, 2 for the tens digit |
+| 4 | SR latch (built from 2 NOR gates) | Two cross-coupled NOR gates | Remembers one bit: S sets it to 1, R resets it to 0 | 1 | Alert latch (S = detector, R = T') |
+| 5 | AND gate, 2-input | D-shaped body | Output is 1 only when all inputs are 1 | 13 | Counter and carry logic (5), units decoder terms (8) |
+| 6 | AND gate, 3-input | D-shaped body | Output is 1 only when all inputs are 1 | 4 | Counter T-input logic (3), units decoder term BC'D (1) |
+| 7 | OR gate, 2 to 5 inputs | Curved, pointed body | Output is 1 when any input is 1 | 8 | T3 equation (1), one per units-decoder segment (7) |
+| 8 | NOT gate (inverter) | Triangle with a bubble | Output is the opposite of the input | 7 | T' and Q3' (2), units decoder B', C', D' (3), tens decoder U1', U0' (2) |
+| 9 | NOR gate, 2-input | OR body with a bubble | Output is 1 only when all inputs are 0 | 3 | SR latch (2), tens decoder segment f (1) |
+| 10 | Constant 1 | Box labelled 1 | Permanent logic 1 | 1 | Tens decoder segment b |
+| 11 | 7-segment display | Figure-8 of seven bars a–g | Lights the segments it is sent to form a digit | 2 | Tens and units digits of the seconds display |
+| 12 | LED | Circle | Lights when its input is 1 | 1 | ALERT output |
+
+%% Replace the text in the Symbol column with the actual Logisim symbol images (File → Export Image on each component) before submitting. %%
+
+## 4.2 Device descriptions
+
+### Input devices
+
+#### 1. Trigger switch (T): Input pin, 1 unit
+
+- **What it is:** a manual input that outputs logic 1 or 0 and keeps that value until it is clicked again (Burch, n.d.).
+- **Role:** stands in for the heart-rate sensor. T = 1 means "heart rate has changed", T = 0 means "back to normal". The brief allows a switch in the first phase.
+- **Why not a Button:** a Logisim Button is only 1 while it is held down. T must stay at 1 for more than 20 seconds, so a toggle input pin is used instead.
+
+#### 2. Clock: Logisim Clock component, 1 unit
 
 - **What it is:** a source that alternates between 0 and 1 at a fixed rate. One high phase plus one low phase is one full cycle (GeeksforGeeks, 2026).
 - **Role:** the 1 Hz time base, so each rising edge counts one second.
-- **Setting:** run the simulation at the tick frequency that gives one full cycle per second, and check it against a stopwatch.
+- **Setting:** the Clock is left at its default of 1 tick high and 1 tick low, so one cycle takes 2 ticks. The simulation tick frequency is therefore set to 2 Hz, giving one cycle per second (A2). This is checked against a stopwatch over 20 counts.
 
-## Memory devices (sequential)
+### Memory devices (sequential)
 
-### 3. T flip-flop with asynchronous clear: T Flip-Flop, 6 units (4 for units, 2 for tens)
+#### 3. T flip-flop with asynchronous clear: T Flip-Flop, 6 units (4 for units, 2 for tens)
 
 - **What it is:** a 1-bit memory that changes state only on a clock edge.
 - **Behaviour:**
@@ -240,7 +290,7 @@ Also, this is a conceptual digital circuit. A practical medical device would req
 - **Clear:** the clear input forces Q to 0 immediately, without waiting for the clock. Here it is driven by T' (the trigger returning to 0), so the display returns to 00.
 - **Role:** stores the count. Four flip-flops hold the units digit (0-9) and two hold the tens digit (0-2). The T flip-flop was chosen because an enable is just one AND gate on its input (GeeksforGeeks, 2026).
 
-### 4. NOR SR latch: built from 2 NOR gates, 1 latch
+#### 4. NOR SR latch: built from 2 NOR gates, 1 latch
 
 - **What it is:** two cross-coupled NOR gates that remember a single bit (Urias, 2025).
 - **Behaviour:**
@@ -252,57 +302,57 @@ Also, this is a conceptual digital circuit. A practical medical device would req
 | 1   | 0   | 1         |
 | 1   | 1   | forbidden |
 
-- **Role:** the alert memory. The detector output is only 1 for one second, but the alert must stay on, so the latch remembers it until T returns to 0.
+- **Role:** the alert memory. The detector output is only 1 for one second, but the alert must stay on, so the latch remembers it until T returns to 0. Its Q output drives the ALERT LED, and its second output (Q') provides EN = ALERT' to freeze the counter, so no extra NOT gate is needed for the enable.
 
-## Logic gates (combinational)
+### Logic gates (combinational)
 
-### 5. AND gate: 2-input (5 + 8 = 13) and 3-input (3 + 1 = 4)
+#### 5. AND gate: 2-input (5 + 8 = 13) and 3-input (3 + 1 = 4)
 
 - **Behaviour:** output is 1 only when all inputs are 1.
 - **Role:** builds the product terms of the simplified equations: the counter's T inputs, the carry, the tens toggle, the detector, and the decoder terms.
 
-### 6. OR gate: 2 to 5 inputs, 8 units
+#### 6. OR gate: 2 to 5 inputs, 8 units
 
 - **Behaviour:** output is 1 when any input is 1.
 - **Role:** combines product terms into sums, for the T3 equation and for each decoder segment.
 
-### 7. NOT gate (inverter): 7 units
+#### 7. NOT gate (inverter): 7 units
 
 - **Behaviour:** output is the opposite of the input.
 - **Role:** produces the complemented signals such as Q3', T', and B', C', D' in the decoder, plus U1' and U0' in the tens decoder.
 
-### 8. NOR gate: 2-input, 3 units (2 in the latch, 1 in the tens decoder)
+#### 8. NOR gate: 2-input, 3 units (2 in the latch, 1 in the tens decoder)
 
 - **Behaviour:** output is 1 only when all inputs are 0. It is an OR followed by a NOT.
 - **Role:** forms the SR latch and segment f of the tens digit.
 
-### 9. Constant 1: Constant, 1 unit
+#### 9. Constant 1: Constant, 1 unit
 
 - **Role:** holds the tens digit's segment b permanently on, since digits 0, 1 and 2 all use it.
 
-## Output devices
+### Output devices
 
-### 10. 7-segment display: 7-Segment Display, 2 units
+#### 10. 7-segment display: 7-Segment Display, 2 units
 
-- **What it is:** seven LED segments (a-g) arranged so that lighting the right ones forms a decimal digit (Electronics Tutorials, n.d.).
-- **Role:** one unit shows the tens digit and one shows the units digit. These are driven by your own decoder logic, not the Hex Digit Display, since the brief requires you to build combinational functions yourself.
+- **What it is:** seven LED segments (a–g) arranged so that lighting the right ones forms a decimal digit (Electronics Tutorials, n.d.). The Logisim display is common-cathode with active-high inputs, so a 1 lights a segment (A9).
+- **Role:** one unit shows the tens digit and one shows the units digit. They are driven by our own decoder logic, not the Hex Digit Display, because the brief requires us to build combinational functions ourselves.
 
-### 11. Alert LED: LED, 1 unit
+#### 11. Alert LED: LED, 1 unit
 
-- **Role:** lights when the alert latch is set. A buzzer is optional if your Logisim version has one.
+- **Role:** lights when the alert latch is set, and stays lit until T returns to 0. A buzzer was considered but not used (see Section 3).
 
-## Supporting and test items
+## 4.3 Supporting and test items
 
 | Item                                                            | Purpose                                                                       |
 | --------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Splitter / bit extender                                         | Groups or separates the counter bits on one wire                              |
+| Splitter                                                        | Groups or separates the counter bits on one wire                              |
 | Tunnels and labels                                              | Keep the main circuit readable (labels count towards the logic diagram marks) |
-| Output pins and probes                                          | Let you read the counter bits during testing                                  |
+| Output pins and probes                                          | Let us read the counter bits during testing                                   |
 | Logisim-evolution                                               | The simulator used for the build, tests and timing diagram                    |
 | Stopwatch                                                       | Proves the display runs at 1 second per count over 20 counts                  |
 | Computer with Logisim-evolution (same version on both machines) | Needed so both members can open the same `.circ` file                         |
 
-## Gate totals by block
+## 4.4 Gate totals by block
 
 | Block               | Gates                                        |
 | ------------------- | -------------------------------------------- |
@@ -310,15 +360,73 @@ Also, this is a conceptual digital circuit. A practical medical device would req
 | Units decoder       | 8 AND2, 1 AND3, 7 OR, 3 NOT                  |
 | Tens decoder        | 1 NOR2, 2 NOT, 1 constant                    |
 | Flip-flops          | 6 T flip-flops                               |
+| **Total**           | **13 AND2, 4 AND3, 8 OR, 7 NOT, 3 NOR2, 1 constant, 6 T flip-flops** |
 
-___
-## Truth Tables 
+Each count follows directly from the simplified equations in Sections 5 and 6. Shared product terms are built once and reused, for example Q3·Q0 is used in both T3 and the carry, and B'D' and CD' are each shared by several decoder segments.
 
-**Units counter (BCD, mod-10)**
+---
 
-T flip-flops are used because adding an enable is then a single AND gate. D flip-flops would need a multiplexer per bit. This comparison is a good rationale paragraph.
+# Truth & State Tables
 
-**State and excitation table (T = Q xor Q+, which is 1 when the bit must change)**
+This section gives the truth table or state table for the whole system and for each block. Combinational blocks (detector, control, decoders) have truth tables; sequential blocks (counter, latch) have state tables, and the counter also has excitation tables, which are needed to design it from T flip-flops. The tables are simplified in Section 6.
+
+## 5.1 Notation
+
+| Symbol | Meaning |
+|---|---|
+| **T** | Trigger input (1 = heart rate changed, 0 = normal) |
+| **CLK** | 1 Hz clock |
+| **Q3 Q2 Q1 Q0** | Units digit flip-flops (Q3 = most significant bit) |
+| **U1 U0** | Tens digit flip-flops (U1 = most significant bit) |
+| **T0–T3, TU0, TU1** | Toggle inputs of the units and tens flip-flops (not to be confused with the trigger T) |
+| **EN** | Count enable (1 = count, 0 = freeze) |
+| **C** | Carry from the units digit to the tens digit |
+| **CLR** | Asynchronous clear for all flip-flops |
+| **DET** | Limit detector output (1 at a count of 21) |
+| **S, R** | Set and reset inputs of the alert latch |
+| **ALERT** | Alert latch output, drives the LED |
+| **A B C D** | Inputs of the units decoder, where A = Q3, B = Q2, C = Q1, D = Q0 |
+| **a–g** | 7-segment display segments |
+| **X** | Don't-care (the input combination never occurs) |
+
+## 5.2 Complete system
+
+This table shows how the whole system responds to the trigger, the current count and the alert. It summarises the behaviour that the individual block tables below must produce.
+
+| T | Present count | ALERT | Next count (after clock edge) | Next ALERT | Display | Meaning |
+|---|---|---|---|---|---|---|
+| 0 | any | any | 00 (immediately) | 0 | 00 | Heart rate normal: counter and alert cleared |
+| 1 | 00–19 | 0 | present + 1 | 0 | 00–19 | Counting, no alert yet |
+| 1 | 20 | 0 | 21 | 1 | 20 → 21 | Limit exceeded: alert set |
+| 1 | 21 | 1 | 21 | 1 | 21 | Count frozen, alert held on |
+
+Counts 22–99 can never occur, because the count freezes at 21 (A4).
+
+## 5.3 T flip-flop characteristic and excitation tables
+
+The **characteristic table** gives the next state for each input:
+
+| T | Q | Q+ | Action |
+|---|---|---|---|
+| 0 | 0 | 0 | Hold |
+| 0 | 1 | 1 | Hold |
+| 1 | 0 | 1 | Toggle |
+| 1 | 1 | 0 | Toggle |
+
+The **excitation table** works the other way: it gives the T input needed to move from the present state Q to a required next state Q+. It is used to fill in the counter's excitation tables below.
+
+| Q | Q+ | T |
+|---|---|---|
+| 0 | 0 | 0 |
+| 0 | 1 | 1 |
+| 1 | 0 | 1 |
+| 1 | 1 | 0 |
+
+In short, T = 1 exactly when the bit must change (T = Q ⊕ Q+).
+
+## 5.4 Units counter (BCD, mod-10): state and excitation table
+
+Each row gives the present state, the next state, and the T input each flip-flop needs (from Section 5.3). The table is for EN = 1. When EN = 0, every T input is 0 and the counter holds its state.
 
 | Count | Q3Q2Q1Q0  | Next        | T3  | T2  | T1  | T0  |
 | ----- | --------- | ----------- | --- | --- | --- | --- |
@@ -334,92 +442,75 @@ T flip-flops are used because adding an enable is then a single AND gate. D flip
 | 9     | 1001      | 0000        | 1   | 0   | 0   | 1   |
 | 10-15 | 1010-1111 | never occur | X   | X   | X   | X   |
 
-**K-maps (rows Q3Q2, columns Q1Q0 in Gray order 00, 01, 11, 10)**
+States 10–15 can never occur in BCD, so they are don't-cares.
 
-**T3** (ones at counts 7 and 9):
+## 5.5 Carry: detecting units = 9
 
-| Q3Q2 \ Q1Q0 | 00  | 01  | 11  | 10  |
-| ----------- | --- | --- | --- | --- |
-| 00          | 0   | 0   | 0   | 0   |
-| 01          | 0   | 0   | 1   | 0   |
-| 11          | X   | X   | X   | X   |
-| 10          | 0   | 1   | X   | X   |
+The tens digit must advance only when the units digit rolls over from 9 to 0. Among the valid BCD values 0–9, Q3 = 1 only for 8 and 9, and of those only 9 has Q0 = 1:
 
-•       Group 1: m7 + m15 (don't-care) gives **Q2Q1Q0**.
+| Units digit | Q3 | Q0 | Units = 9 |
+|---|---|---|---|
+| 0–7 | 0 | any | 0 |
+| 8 | 1 | 0 | 0 |
+| 9 | 1 | 1 | 1 |
 
-•       Group 2: m9 + m11, m13, m15 (don't-cares) gives **Q3Q0**.
+So the carry only needs Q3 and Q0, combined with the enable: C = 1 when EN = 1 and the units digit is 9.
 
-**T1** (ones at counts 1, 3, 5, 7): the group Q0 would also cover count 9, which must stay 0, so it is cut down with Q3'. This gives **Q3'Q0**.
+## 5.6 Tens counter (0–2): state and excitation table
 
-**T2** (ones at counts 3 and 7): the group m3, m7, m11, m15 (using the don't-cares) gives **Q1Q0**.
+| C | U1U0 | Next U1U0 | TU1 | TU0 | Note |
+|---|---|---|---|---|---|
+| 0 | any | same | 0 | 0 | No carry: hold |
+| 1 | 00 | 01 | 0 | 1 | 09 → 10 |
+| 1 | 01 | 10 | 1 | 1 | 19 → 20 |
+| 1 | 10 | — | X | X | Would be 29 → 30, which never occurs |
+| 1 | 11 | — | X | X | Unused state (tens digit never reaches 3) |
 
-**T0** = 1 (every row is 1).
+## 5.7 Limit detector (count = 21)
 
-**Final equations, with enable EN**
+With the count frozen at 21, the only reachable counts with a tens digit of 2 are 20 and 21. They differ only in Q0, and the tens digit is 2 exactly when U1 = 1. So only U1 and Q0 need to be checked, not all eight bits:
 
-•       T0 = EN
-
-•       T1 = EN · Q3' · Q0
-
-•       T2 = EN · Q1 · Q0
-
-•       T3 = EN · (Q2·Q1·Q0 + Q3·Q0)
-
-The don't-cares for states 10-15 are what keep these equations so small.
-
-**Part 2: Tens digit (3 states, 2 flip-flops)**
-
-The tens digit only holds 0, 1, 2 (state 11 is unused), so 2 flip-flops are enough.
-
-The units digit is 9 exactly when **Q3·Q0 = 1**. Among counts 0-9 no other count has both bits set, so those two bits are enough. The carry is **C = EN · Q3 · Q0**.
-
-| Tens (U1U0) | Next when C = 1               | TU1 | TU0 |
-| ----------- | ----------------------------- | --- | --- |
-| 00          | 01                            | 0   | 1   |
-| 01          | 10                            | 1   | 1   |
-| 10          | unreachable (29 never occurs) | X   | X   |
-| 11          | unused                        | X   | X   |
-
-**Simplification:** TU0 = C (the don't-cares let it be 1 in every row). TU1 = C · U0 (U0 alone covers state 01 and the don't-care 11).
-
-**Part 3: Limit detector (count = 21)**
-
-Reachable states with the tens digit = 2 are only 20 and 21, because the count freezes at 21. So, the full 8-bit comparison collapses to:
-
-**D = U1 · Q0**
-
-| Count | U1  | Q0  | D   |
+| Count | U1  | Q0  | DET |
 | ----- | --- | --- | --- |
-| 0-19  | 0   | any | 0   |
+| 0–19  | 0   | any | 0   |
 | 20    | 1   | 0   | 0   |
 | 21    | 1   | 1   | 1   |
 
-**Part 4: Alert latch (NOR SR latch) and control**
+## 5.8 Alert latch (NOR SR latch)
 
-**Latch:** S = D (detector), R = T'.
+**Latch state table:**
 
-| S   | R   | Q+        |
-| --- | --- | --------- |
-| 0   | 0   | hold      |
-| 0   | 1   | 0         |
-| 1   | 0   | 1         |
-| 1   | 1   | forbidden |
+| S | R | Q (ALERT) next | Q' | Action |
+|---|---|---|---|---|
+| 0 | 0 | Q (unchanged) | Q' (unchanged) | Hold |
+| 0 | 1 | 0 | 1 | Reset |
+| 1 | 0 | 1 | 0 | Set |
+| 1 | 1 | — | — | Forbidden (both outputs 0) |
 
-The forbidden case never occurs. S = 1 needs count 21, which needs T = 1. R = 1 needs T = 0, and T = 0 has already cleared the counter.
+**How the latch is connected:** S = DET, R = T'.
 
-**Control table:**
+| T | DET | S | R | ALERT | Meaning |
+|---|---|---|---|---|---|
+| 0 | 0 | 0 | 1 | 0 | Heart rate normal: alert cleared |
+| 1 | 0 | 0 | 0 | unchanged | Counting (or frozen with the alert already on) |
+| 1 | 1 | 1 | 0 | 1 | Count reached 21: alert set |
+| 0 | 1 | — | — | — | Cannot occur |
+
+The forbidden input S = R = 1 never occurs. R = 1 needs T = 0, and T = 0 clears the counter immediately, so DET (and therefore S) is already 0.
+
+## 5.9 Control
 
 | T   | ALERT | Action                  | CLR | EN  |
 | --- | ----- | ----------------------- | --- | --- |
-| 0   | X     | clear counter and latch | 1   | X   |
-| 1   | 0     | count                   | 0   | 1   |
-| 1   | 1     | freeze at 21            | 0   | 0   |
+| 0   | X     | Clear counter and latch | 1   | X   |
+| 1   | 0     | Count                   | 0   | 1   |
+| 1   | 1     | Freeze at 21            | 0   | 0   |
 
-Equations: **CLR = T'** (drives the flip-flops' asynchronous clear) and **EN = ALERT'**. Because EN comes from the latch, the count stops the instant the latch sets. This is done instead of gating the clock, to avoid glitches.
+EN is a don't-care when T = 0, because the asynchronous clear overrides the clock.
 
-**Part 5: BCD to 7-segment decoder (inputs A B C D, A = MSB)**
+## 5.10 Units BCD-to-7-segment decoder
 
-Assumptions: common-cathode, active-high outputs, and a 9 that includes segment d. State this in your assumptions, because some textbooks drop d from the 9.
+Inputs A B C D are Q3 Q2 Q1 Q0 (A = MSB). Outputs are active-high for a common-cathode display, and 9 is drawn with segment d lit (A9).
 
 | Digit | ABCD      | a   | b   | c   | d   | e   | f   | g   |
 | ----- | --------- | --- | --- | --- | --- | --- | --- | --- |
@@ -435,18 +526,268 @@ Assumptions: common-cathode, active-high outputs, and a 9 that includes segment 
 | 9     | 1001      | 1   | 1   | 1   | 1   | 0   | 1   | 1   |
 | 10-15 | 1010-1111 | X   | X   | X   | X   | X   | X   | X   |
 
-**Worked K-map: segment a (rows AB, columns CD in order 00, 01, 11, 10)**
+## 5.11 Tens BCD-to-7-segment decoder
 
-| AB \ CD | 00  | 01  | 11  | 10  |
-| ------- | --- | --- | --- | --- |
-| 00      | 1   | 0   | 1   | 1   |
-| 01      | 0   | 1   | 1   | 1   |
-| 11      | X   | X   | X   | X   |
-| 10      | 1   | 1   | X   | X   |
+The tens digit only shows 0, 1 or 2, so this decoder has just two inputs (U1 U0). State 11 never occurs and is a don't-care.
 
-Groups: the bottom two rows (**A**), the two right-hand columns (**C**), the block m5, m7, m13, m15 (**BD**), and the four corners (**B'D'**).
+| Digit | U1U0 | a | b | c | d | e | f | g |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 00 | 1 | 1 | 1 | 1 | 1 | 1 | 0 |
+| 1 | 01 | 0 | 1 | 1 | 0 | 0 | 0 | 0 |
+| 2 | 10 | 1 | 1 | 0 | 1 | 1 | 0 | 1 |
+| — | 11 | X | X | X | X | X | X | X |
 
-**Simplified equations (all verified against the table)**
+---
+
+# Simplification
+
+Each table from Section 5 is simplified here using Karnaugh maps (K-maps), with Boolean algebra where it helps. Every K-map uses Gray-code order (00, 01, 11, 10) so that neighbouring cells differ by one bit. Cells marked **X** are don't-cares: input combinations that can never occur, which may be treated as 1 or 0, whichever gives larger groups. The minterm number of a cell is shown as m*n*, where *n* is the binary value of the inputs.
+
+%% For the final submission, add hand-drawn or Logisim (Project → Analyze Circuit) K-map images with the groups circled, next to each table below. %%
+
+## 6.1 Units counter (T inputs)
+
+All four maps have rows Q3Q2 and columns Q1Q0. They are taken from the T3–T0 columns of Section 5.4 (EN = 1). States 10–15 (m10–m15) never occur in BCD, so they are don't-cares.
+
+**T0** (1 in every valid row):
+
+| Q3Q2 \ Q1Q0 | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 1 | 1 | 1 | 1 |
+| 01 | 1 | 1 | 1 | 1 |
+| 11 | X | X | X | X |
+| 10 | 1 | 1 | X | X |
+
+- One group covers the whole map, so **T0 = 1**. The units bit Q0 toggles on every clock pulse.
+
+**T1** (1 at counts 1, 3, 5, 7):
+
+| Q3Q2 \ Q1Q0 | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 0 | 1 | 1 | 0 |
+| 01 | 0 | 1 | 1 | 0 |
+| 11 | X | X | X | X |
+| 10 | 0 | 0 | X | X |
+
+- Group of four: m1, m3, m5, m7 (top two rows, middle two columns) gives **Q3'Q0**.
+- The larger group "Q0" (both middle columns, all rows) cannot be used, because it would include m9, which must be 0. Without this, the counter would go 9 → 11 instead of 9 → 0.
+- **T1 = Q3'·Q0**
+
+**T2** (1 at counts 3 and 7):
+
+| Q3Q2 \ Q1Q0 | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 0 | 0 | 1 | 0 |
+| 01 | 0 | 0 | 1 | 0 |
+| 11 | X | X | X | X |
+| 10 | 0 | 0 | X | X |
+
+- Group of four: the whole Q1Q0 = 11 column, m3, m7, m15, m11 (using the don't-cares m15 and m11), gives **Q1Q0**.
+- **T2 = Q1·Q0**
+
+**T3** (1 at counts 7 and 9):
+
+| Q3Q2 \ Q1Q0 | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 0 | 0 | 0 | 0 |
+| 01 | 0 | 0 | 1 | 0 |
+| 11 | X | X | X | X |
+| 10 | 0 | 1 | X | X |
+
+- Group 1: m7 + m15 (don't-care) gives **Q2Q1Q0**. m7 cannot join a group of four, because its other neighbours (m3, m5, m6) are all 0.
+- Group 2: m9 + m11, m13, m15 (don't-cares) gives **Q3Q0**.
+- **T3 = Q2·Q1·Q0 + Q3·Q0**
+
+**Adding the enable.** When EN = 0, every T input must be 0 so that the counter holds (Section 5.4). Each equation is therefore ANDed with EN:
+
+| Flip-flop | Final equation |
+|---|---|
+| T0 | **EN** |
+| T1 | **EN · Q3' · Q0** |
+| T2 | **EN · Q1 · Q0** |
+| T3 | **EN · (Q2·Q1·Q0 + Q3·Q0)** |
+
+The term Q3·Q0 in T3 is built once and reused for the carry (Section 6.2). With D flip-flops, the enable would instead need each D input to choose between the next state and the present state (D = EN·Q+ + EN'·Q), which is a 2-to-1 multiplexer per bit. This is one reason T flip-flops were chosen. Without the don't-cares for states 10–15, T3 alone would need the full terms Q3'Q2Q1Q0 + Q3Q2'Q1'Q0.
+
+## 6.2 Carry (units = 9)
+
+Without simplification, "units = 9" is the full minterm Q3·Q2'·Q1'·Q0 (binary 1001). On a K-map (rows Q3Q2, columns Q1Q0), the only 1 is m9:
+
+| Q3Q2 \ Q1Q0 | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 0 | 0 | 0 | 0 |
+| 01 | 0 | 0 | 0 | 0 |
+| 11 | X | X | X | X |
+| 10 | 0 | 1 | X | X |
+
+- Group of four: m9 + m11, m13, m15 (don't-cares) gives **Q3Q0**. The four-literal term reduces to two literals.
+- With the enable: **C = EN · Q3 · Q0**, built as EN AND (the Q3·Q0 term already made for T3).
+
+## 6.3 Tens counter (TU1, TU0)
+
+When C = 0 both inputs are 0 (hold), so each input is C ANDed with a function of U1U0. The maps below are for C = 1 (from Section 5.6), with rows U1 and columns U0. State 10 is a don't-care because 29 → 30 never happens, and state 11 never occurs.
+
+**TU0:**
+
+| U1 \ U0 | 0 | 1 |
+|---|---|---|
+| 0 | 1 | 1 |
+| 1 | X | X |
+
+- The whole map is one group, so the function is 1: **TU0 = C**.
+
+**TU1:**
+
+| U1 \ U0 | 0 | 1 |
+|---|---|---|
+| 0 | 0 | 1 |
+| 1 | X | X |
+
+- Group: the U0 = 1 column (01 and the don't-care 11) gives **U0**, so **TU1 = C · U0**.
+
+## 6.4 Limit detector
+
+Without simplification, recognising 21 (tens 0010, units 0001) means checking all eight counter bits. With our tens digit (U1U0 = 10) that is still a six-literal term:
+
+DET = U1·U0'·Q3'·Q2'·Q1'·Q0
+
+Because the count freezes at 21 (A4), every count with U1 = 1 other than 20 and 21 can never occur, and U1U0 = 11 never occurs either. All those combinations are don't-cares. That leaves only the U1 and Q0 bits to tell 21 apart from the reachable counts. On a K-map of U1 (rows) and Q0 (columns), using the reachable counts from Section 5.7:
+
+| U1 \ Q0 | 0 | 1 |
+|---|---|---|
+| 0 | 0 (counts 0–19) | 0 (counts 0–19) |
+| 1 | 0 (count 20) | 1 (count 21) |
+
+- The single 1 gives **DET = U1 · Q0**: one 2-input AND gate instead of a six-input comparison.
+
+## 6.5 Control and alert latch
+
+**CLR:** from Section 5.9, CLR is 1 exactly when T = 0, so **CLR = T'** (one NOT gate). No K-map is needed.
+
+**EN:** K-map from Section 5.9 (rows T, columns ALERT):
+
+| T \ ALERT | 0 | 1 |
+|---|---|---|
+| 0 | X | X |
+| 1 | 1 | 0 |
+
+- Group: the ALERT = 0 column (the 1 and the don't-care above it) gives **EN = ALERT'**. T is not needed, because when T = 0 the asynchronous clear overrides everything.
+- ALERT' is taken from the latch's second output (Q'), so EN needs no extra gate.
+
+**Alert latch:** the latch itself cannot be simplified further; it is the two cross-coupled NOR gates:
+
+- ALERT = Q = (R + Q')'
+- Q' = (S + Q)'
+
+with S = **DET** and R = **T'**. R uses the same NOT gate as CLR, so the latch adds no extra gates apart from its two NORs.
+
+## 6.6 Units BCD-to-7-segment decoder
+
+All seven maps have rows AB and columns CD, with A = Q3, B = Q2, C = Q1, D = Q0. They are taken from the columns of Section 5.10. m10–m15 are don't-cares.
+
+**Segment a** (1 at 0, 2, 3, 5, 6, 7, 8, 9):
+
+| AB \ CD | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 1 | 0 | 1 | 1 |
+| 01 | 0 | 1 | 1 | 1 |
+| 11 | X | X | X | X |
+| 10 | 1 | 1 | X | X |
+
+- **A**: bottom two rows (m8–m15), covers 8, 9
+- **C**: two right-hand columns, covers 2, 3, 6, 7
+- **BD**: m5, m7, m13, m15, covers 5, 7
+- **B'D'**: the four corners m0, m2, m8, m10, covers 0, 2, 8
+- **a = A + C + BD + B'D'**
+
+**Segment b** (0 only at 5 and 6):
+
+| AB \ CD | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 1 | 1 | 1 | 1 |
+| 01 | 1 | 0 | 1 | 0 |
+| 11 | X | X | X | X |
+| 10 | 1 | 1 | X | X |
+
+- **B'**: top and bottom rows (m0–m3, m8–m11), covers 0, 1, 2, 3, 8, 9
+- **C'D'**: the CD = 00 column, covers 4 (and 0, 8)
+- **CD**: the CD = 11 column, covers 7 (and 3)
+- **b = B' + C'D' + CD**
+
+**Segment c** (0 only at 2):
+
+| AB \ CD | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 1 | 1 | 1 | 0 |
+| 01 | 1 | 1 | 1 | 1 |
+| 11 | X | X | X | X |
+| 10 | 1 | 1 | X | X |
+
+- **C'**: the two left-hand columns, covers 0, 1, 4, 5, 8, 9
+- **D**: the two middle columns, covers 3, 7 (and 1, 5, 9)
+- **B**: the middle two rows, covers 6 (and 4, 5, 7)
+- **c = B + C' + D**. No AND gates are needed, since every term is a single literal.
+
+**Segment d** (0 at 1, 4, 7):
+
+| AB \ CD | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 1 | 0 | 1 | 1 |
+| 01 | 0 | 1 | 0 | 1 |
+| 11 | X | X | X | X |
+| 10 | 1 | 1 | X | X |
+
+- **A**: bottom two rows, covers 8, 9
+- **B'D'**: the four corners, covers 0, 2, 8
+- **B'C**: m2, m3, m10, m11, covers 2, 3
+- **CD'**: the CD = 10 column, covers 6 (and 2)
+- **BC'D**: m5 + m13 (don't-care), covers 5. This is a group of only two, because m5's other neighbours (m1, m4, m7) are all 0.
+- **d = A + B'C + B'D' + CD' + BC'D**
+
+**Segment e** (1 only at 0, 2, 6, 8):
+
+| AB \ CD | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 1 | 0 | 0 | 1 |
+| 01 | 0 | 0 | 0 | 1 |
+| 11 | X | X | X | X |
+| 10 | 1 | 0 | X | X |
+
+- **B'D'**: the four corners, covers 0, 2, 8
+- **CD'**: the CD = 10 column, covers 6 (and 2)
+- **e = B'D' + CD'**
+
+**Segment f** (0 at 1, 2, 3, 7):
+
+| AB \ CD | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 1 | 0 | 0 | 0 |
+| 01 | 1 | 1 | 0 | 1 |
+| 11 | X | X | X | X |
+| 10 | 1 | 1 | X | X |
+
+- **A**: bottom two rows, covers 8, 9
+- **C'D'**: the CD = 00 column, covers 0 (and 4, 8)
+- **BC'**: m4, m5, m12, m13, covers 4, 5
+- **BD'**: m4, m6, m12, m14, covers 6 (and 4)
+- **f = A + C'D' + BC' + BD'**
+
+**Segment g** (0 at 0, 1, 7):
+
+| AB \ CD | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 0 | 0 | 1 | 1 |
+| 01 | 1 | 1 | 0 | 1 |
+| 11 | X | X | X | X |
+| 10 | 1 | 1 | X | X |
+
+- **A**: bottom two rows, covers 8, 9
+- **B'C**: m2, m3, m10, m11, covers 2, 3
+- **BC'**: m4, m5, m12, m13, covers 4, 5
+- **CD'**: the CD = 10 column, covers 6 (and 2)
+- **g = A + B'C + BC' + CD'**
+
+**Summary and shared terms**
 
 | Segment | Expression                  |
 | ------- | --------------------------- |
@@ -458,22 +799,45 @@ Groups: the bottom two rows (**A**), the two right-hand columns (**C**), the blo
 | f       | A + C'D' + BC' + BD'        |
 | g       | A + B'C + BC' + CD'         |
 
-Shared terms save gates: B'D' appears in a, d and e; CD' appears in d, e and g; BC' and B'C appear in d, f and g. Use these to state how many gates sharing saves.
+The seven equations use 16 product terms in total, but only **9 are different**: BD, B'D', C'D', CD, B'C, CD', BC', BD' (2-input ANDs) and BC'D (3-input AND). Each AND gate is built once and its output is shared by every segment that needs it. For example, B'D' feeds a, d and e, and CD' feeds d, e and g. Sharing saves **7 AND gates** (16 − 9). Single-literal terms such as A, B, B', C', D need no AND gate at all. The decoder therefore needs 8 AND2, 1 AND3, 7 OR gates (one per segment) and 3 NOT gates (B', C', D'), matching Section 4.4.
 
-**Ten’s decoder (inputs U1 U0, state 11 is a don't-care)**
+## 6.7 Tens BCD-to-7-segment decoder
 
-a = U0', b = 1, c = U1', d = U0', e = U0', f = U1'·U0', g = U1
+Each segment from Section 5.11 is a 2-variable map (rows U1, columns U0), with state 11 as a don't-care.
 
-Segment b is permanently on because digits 0, 1 and 2 all use it. This is why a separate small tens decoder is worth it, and it is the "optional saving" the project guide hints at.
+| Segment | Map (U1U0 = 00, 01, 10, 11) | Group | Equation |
+|---|---|---|---|
+| a | 1, 0, 1, X | U0 = 0 column (00, 10) | **a = U0'** |
+| b | 1, 1, 1, X | whole map | **b = 1** |
+| c | 1, 1, 0, X | U1 = 0 row (00, 01) | **c = U1'** |
+| d | 1, 0, 1, X | U0 = 0 column | **d = U0'** |
+| e | 1, 0, 1, X | U0 = 0 column | **e = U0'** |
+| f | 1, 0, 0, X | single cell 00 | **f = U1'·U0'** |
+| g | 0, 0, 1, X | U1 = 1 row (10, 11) | **g = U1** |
+
+**Boolean algebra step for f.** By De Morgan's theorem:
+
+f = U1'·U0' = (U1 + U0)'
+
+so segment f is a single 2-input **NOR** gate, instead of an AND gate fed by two inverters.
+
+Segment b is permanently on because digits 0, 1 and 2 all use it, so it is tied to a constant 1. Segments a, d and e share one wire (U0'). The whole tens decoder therefore needs only 2 NOT gates, 1 NOR gate and a constant, compared with 19 gates for a full BCD decoder. This is why a separate, smaller tens decoder was designed rather than reusing the units decoder.
+
+## 6.8 Final equations
+
+| Block | Equations |
+|---|---|
+| Units counter | T0 = EN; T1 = EN·Q3'·Q0; T2 = EN·Q1·Q0; T3 = EN·(Q2·Q1·Q0 + Q3·Q0) |
+| Carry | C = EN·Q3·Q0 |
+| Tens counter | TU0 = C; TU1 = C·U0 |
+| Limit detector | DET = U1·Q0 |
+| Control | CLR = T'; EN = ALERT' |
+| Alert latch | S = DET; R = T'; ALERT = (R + Q')'; Q' = (S + ALERT)' |
+| Units decoder | a = A + C + BD + B'D'; b = B' + C'D' + CD; c = B + C' + D; d = A + B'C + B'D' + CD' + BC'D; e = B'D' + CD'; f = A + C'D' + BC' + BD'; g = A + B'C + BC' + CD' |
+| Tens decoder | a = d = e = U0'; b = 1; c = U1'; f = (U1 + U0)'; g = U1 |
 
 ---
-## Limitations and Improvements
-
-**Limitations**
-- The application Logisim is not easy to 
-
----
-**Reference** 
+**Reference
 
 Burch, C. (n.d.). _Logisim: Library reference_. [http://www.cburch.com/logisim/docs.html](http://www.cburch.com/logisim/docs.html)
 
@@ -494,15 +858,3 @@ Urias, O. M. (2025, March 28). _The S-R Latch (Quickstart tutorial)_. Build Elec
 **Appendix** 
 
 
-=======
-## 1.4 Summary of operation
-
-1. While T = 0, the counter is held at 00 and the alert is off.
-2. When T becomes 1, the counter adds one on every clock pulse, so the display shows how many seconds the changed heart rate has lasted.
-3. If T returns to 0 before the count reaches 21, the counter clears to 00 and no alert is given. This is the false-alarm guard.
-4. When the count reaches 21, the limit detector sets the alert latch and the ALERT LED turns on. It stays on while the count continues upward.
-5. If the changed heart rate continues long enough, the count stops and holds at 99.
-6. When T returns to 0, the counter and the alert latch are both cleared, and the system is ready for the next change.
-
---- 
->>>>>>> f5933798634330e15103773fa0130aa0d9380b92
