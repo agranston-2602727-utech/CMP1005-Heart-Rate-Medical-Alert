@@ -1,0 +1,13 @@
+# Report
+- [x] [Introduction](docs/Group_1_project_report.md)
+- [x] [Assumptions](docs/Group_1_project_report.md)
+- [x] [Design Rationale](docs/Group_1_project_report.md)
+- [ ] [Devices & Components](docs/Group_1_project_report.md)
+- [ ] [Truth & State Tables](docs/Group_1_project_report.md)
+- [ ] [Simplification](docs/Group_1_project_report.md)
+- [ ] [Logic Diagrams](docs/Group_1_project_report.md)
+- [ ] [Simulation & Testing](docs/Group_1_project_report.md)
+- [ ] [Limitations & Improvements](docs/Group_1_project_report.md)
+- [ ] [Member Contributions](docs/Group_1_project_report.md)
+- [ ] [References](docs/Group_1_project_report.md)
+--- 
