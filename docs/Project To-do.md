@@ -4,7 +4,7 @@
 - [x] [Design Rationale](docs/Group_1_project_report.md)
 - [x] [Devices & Components](docs/Group_1_project_report.md)
 - [x] [Truth & State Tables](docs/Group_1_project_report.md)
-- [ ] [Simplification](docs/Group_1_project_report.md)
+- [x] [Simplification](docs/Group_1_project_report.md)
 - [ ] [Logic Diagrams](docs/Group_1_project_report.md)
 - [ ] [Simulation & Testing](docs/Group_1_project_report.md)
 - [ ] [Limitations & Improvements](docs/Group_1_project_report.md)

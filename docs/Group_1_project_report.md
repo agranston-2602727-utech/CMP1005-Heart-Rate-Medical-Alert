@@ -541,79 +541,253 @@ The tens digit only shows 0, 1 or 2, so this decoder has just two inputs (U1 U0)
 
 # Simplification
 
-%% DRAFT: this is the K-map and equation content moved from the old "Truth Tables" section. It still needs to be completed and tidied as Section 6. %%
+Each table from Section 5 is simplified here using Karnaugh maps (K-maps), with Boolean algebra where it helps. Every K-map uses Gray-code order (00, 01, 11, 10) so that neighbouring cells differ by one bit. Cells marked **X** are don't-cares: input combinations that can never occur, which may be treated as 1 or 0, whichever gives larger groups. The minterm number of a cell is shown as m*n*, where *n* is the binary value of the inputs.
 
-**Units counter (BCD, mod-10)**
+%% For the final submission, add hand-drawn or Logisim (Project → Analyze Circuit) K-map images with the groups circled, next to each table below. %%
 
-T flip-flops are used because adding an enable is then a single AND gate. D flip-flops would need a multiplexer per bit. This comparison is a good rationale paragraph.
+## 6.1 Units counter (T inputs)
 
-**K-maps (rows Q3Q2, columns Q1Q0 in Gray order 00, 01, 11, 10)**
+All four maps have rows Q3Q2 and columns Q1Q0. They are taken from the T3–T0 columns of Section 5.4 (EN = 1). States 10–15 (m10–m15) never occur in BCD, so they are don't-cares.
 
-**T3** (ones at counts 7 and 9):
+**T0** (1 in every valid row):
 
-| Q3Q2 \ Q1Q0 | 00  | 01  | 11  | 10  |
-| ----------- | --- | --- | --- | --- |
-| 00          | 0   | 0   | 0   | 0   |
-| 01          | 0   | 0   | 1   | 0   |
-| 11          | X   | X   | X   | X   |
-| 10          | 0   | 1   | X   | X   |
+| Q3Q2 \ Q1Q0 | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 1 | 1 | 1 | 1 |
+| 01 | 1 | 1 | 1 | 1 |
+| 11 | X | X | X | X |
+| 10 | 1 | 1 | X | X |
 
-•       Group 1: m7 + m15 (don't-care) gives **Q2Q1Q0**.
+- One group covers the whole map, so **T0 = 1**. The units bit Q0 toggles on every clock pulse.
 
-•       Group 2: m9 + m11, m13, m15 (don't-cares) gives **Q3Q0**.
+**T1** (1 at counts 1, 3, 5, 7):
 
-**T1** (ones at counts 1, 3, 5, 7): the group Q0 would also cover count 9, which must stay 0, so it is cut down with Q3'. This gives **Q3'Q0**.
+| Q3Q2 \ Q1Q0 | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 0 | 1 | 1 | 0 |
+| 01 | 0 | 1 | 1 | 0 |
+| 11 | X | X | X | X |
+| 10 | 0 | 0 | X | X |
 
-**T2** (ones at counts 3 and 7): the group m3, m7, m11, m15 (using the don't-cares) gives **Q1Q0**.
+- Group of four: m1, m3, m5, m7 (top two rows, middle two columns) gives **Q3'Q0**.
+- The larger group "Q0" (both middle columns, all rows) cannot be used, because it would include m9, which must be 0. Without this, the counter would go 9 → 11 instead of 9 → 0.
+- **T1 = Q3'·Q0**
 
-**T0** = 1 (every row is 1).
+**T2** (1 at counts 3 and 7):
 
-**Final equations, with enable EN**
+| Q3Q2 \ Q1Q0 | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 0 | 0 | 1 | 0 |
+| 01 | 0 | 0 | 1 | 0 |
+| 11 | X | X | X | X |
+| 10 | 0 | 0 | X | X |
 
-•       T0 = EN
+- Group of four: the whole Q1Q0 = 11 column, m3, m7, m15, m11 (using the don't-cares m15 and m11), gives **Q1Q0**.
+- **T2 = Q1·Q0**
 
-•       T1 = EN · Q3' · Q0
+**T3** (1 at counts 7 and 9):
 
-•       T2 = EN · Q1 · Q0
+| Q3Q2 \ Q1Q0 | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 0 | 0 | 0 | 0 |
+| 01 | 0 | 0 | 1 | 0 |
+| 11 | X | X | X | X |
+| 10 | 0 | 1 | X | X |
 
-•       T3 = EN · (Q2·Q1·Q0 + Q3·Q0)
+- Group 1: m7 + m15 (don't-care) gives **Q2Q1Q0**. m7 cannot join a group of four, because its other neighbours (m3, m5, m6) are all 0.
+- Group 2: m9 + m11, m13, m15 (don't-cares) gives **Q3Q0**.
+- **T3 = Q2·Q1·Q0 + Q3·Q0**
 
-The don't-cares for states 10-15 are what keep these equations so small.
+**Adding the enable.** When EN = 0, every T input must be 0 so that the counter holds (Section 5.4). Each equation is therefore ANDed with EN:
 
-**Part 2: Tens digit (3 states, 2 flip-flops)**
+| Flip-flop | Final equation |
+|---|---|
+| T0 | **EN** |
+| T1 | **EN · Q3' · Q0** |
+| T2 | **EN · Q1 · Q0** |
+| T3 | **EN · (Q2·Q1·Q0 + Q3·Q0)** |
 
-The tens digit only holds 0, 1, 2 (state 11 is unused), so 2 flip-flops are enough.
+The term Q3·Q0 in T3 is built once and reused for the carry (Section 6.2). With D flip-flops, the enable would instead need each D input to choose between the next state and the present state (D = EN·Q+ + EN'·Q), which is a 2-to-1 multiplexer per bit. This is one reason T flip-flops were chosen. Without the don't-cares for states 10–15, T3 alone would need the full terms Q3'Q2Q1Q0 + Q3Q2'Q1'Q0.
 
-The units digit is 9 exactly when **Q3·Q0 = 1**. Among counts 0-9 no other count has both bits set, so those two bits are enough. The carry is **C = EN · Q3 · Q0**.
+## 6.2 Carry (units = 9)
 
-**Simplification:** TU0 = C (the don't-cares let it be 1 in every row). TU1 = C · U0 (U0 alone covers state 01 and the don't-care 11).
+Without simplification, "units = 9" is the full minterm Q3·Q2'·Q1'·Q0 (binary 1001). On a K-map (rows Q3Q2, columns Q1Q0), the only 1 is m9:
 
-**Part 3: Limit detector (count = 21)**
+| Q3Q2 \ Q1Q0 | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 0 | 0 | 0 | 0 |
+| 01 | 0 | 0 | 0 | 0 |
+| 11 | X | X | X | X |
+| 10 | 0 | 1 | X | X |
 
-Reachable states with the tens digit = 2 are only 20 and 21, because the count freezes at 21. So, the full 8-bit comparison collapses to:
+- Group of four: m9 + m11, m13, m15 (don't-cares) gives **Q3Q0**. The four-literal term reduces to two literals.
+- With the enable: **C = EN · Q3 · Q0**, built as EN AND (the Q3·Q0 term already made for T3).
 
-**DET = U1 · Q0**
+## 6.3 Tens counter (TU1, TU0)
 
-**Part 4: Alert latch (NOR SR latch) and control**
+When C = 0 both inputs are 0 (hold), so each input is C ANDed with a function of U1U0. The maps below are for C = 1 (from Section 5.6), with rows U1 and columns U0. State 10 is a don't-care because 29 → 30 never happens, and state 11 never occurs.
 
-**Latch:** S = DET (detector), R = T'.
+**TU0:**
 
-Equations: **CLR = T'** (drives the flip-flops' asynchronous clear) and **EN = ALERT'**. Because EN comes from the latch, the count stops the instant the latch sets. This is done instead of gating the clock, to avoid glitches.
+| U1 \ U0 | 0 | 1 |
+|---|---|---|
+| 0 | 1 | 1 |
+| 1 | X | X |
 
-**Part 5: BCD to 7-segment decoder (inputs A B C D, A = MSB)**
+- The whole map is one group, so the function is 1: **TU0 = C**.
 
-**Worked K-map: segment a (rows AB, columns CD in order 00, 01, 11, 10)**
+**TU1:**
 
-| AB \ CD | 00  | 01  | 11  | 10  |
-| ------- | --- | --- | --- | --- |
-| 00      | 1   | 0   | 1   | 1   |
-| 01      | 0   | 1   | 1   | 1   |
-| 11      | X   | X   | X   | X   |
-| 10      | 1   | 1   | X   | X   |
+| U1 \ U0 | 0 | 1 |
+|---|---|---|
+| 0 | 0 | 1 |
+| 1 | X | X |
 
-Groups: the bottom two rows (**A**), the two right-hand columns (**C**), the block m5, m7, m13, m15 (**BD**), and the four corners (**B'D'**).
+- Group: the U0 = 1 column (01 and the don't-care 11) gives **U0**, so **TU1 = C · U0**.
 
-**Simplified equations (all verified against the table)**
+## 6.4 Limit detector
+
+Without simplification, recognising 21 (tens 0010, units 0001) means checking all eight counter bits. With our tens digit (U1U0 = 10) that is still a six-literal term:
+
+DET = U1·U0'·Q3'·Q2'·Q1'·Q0
+
+Because the count freezes at 21 (A4), every count with U1 = 1 other than 20 and 21 can never occur, and U1U0 = 11 never occurs either. All those combinations are don't-cares. That leaves only the U1 and Q0 bits to tell 21 apart from the reachable counts. On a K-map of U1 (rows) and Q0 (columns), using the reachable counts from Section 5.7:
+
+| U1 \ Q0 | 0 | 1 |
+|---|---|---|
+| 0 | 0 (counts 0–19) | 0 (counts 0–19) |
+| 1 | 0 (count 20) | 1 (count 21) |
+
+- The single 1 gives **DET = U1 · Q0**: one 2-input AND gate instead of a six-input comparison.
+
+## 6.5 Control and alert latch
+
+**CLR:** from Section 5.9, CLR is 1 exactly when T = 0, so **CLR = T'** (one NOT gate). No K-map is needed.
+
+**EN:** K-map from Section 5.9 (rows T, columns ALERT):
+
+| T \ ALERT | 0 | 1 |
+|---|---|---|
+| 0 | X | X |
+| 1 | 1 | 0 |
+
+- Group: the ALERT = 0 column (the 1 and the don't-care above it) gives **EN = ALERT'**. T is not needed, because when T = 0 the asynchronous clear overrides everything.
+- ALERT' is taken from the latch's second output (Q'), so EN needs no extra gate.
+
+**Alert latch:** the latch itself cannot be simplified further; it is the two cross-coupled NOR gates:
+
+- ALERT = Q = (R + Q')'
+- Q' = (S + Q)'
+
+with S = **DET** and R = **T'**. R uses the same NOT gate as CLR, so the latch adds no extra gates apart from its two NORs.
+
+## 6.6 Units BCD-to-7-segment decoder
+
+All seven maps have rows AB and columns CD, with A = Q3, B = Q2, C = Q1, D = Q0. They are taken from the columns of Section 5.10. m10–m15 are don't-cares.
+
+**Segment a** (1 at 0, 2, 3, 5, 6, 7, 8, 9):
+
+| AB \ CD | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 1 | 0 | 1 | 1 |
+| 01 | 0 | 1 | 1 | 1 |
+| 11 | X | X | X | X |
+| 10 | 1 | 1 | X | X |
+
+- **A**: bottom two rows (m8–m15), covers 8, 9
+- **C**: two right-hand columns, covers 2, 3, 6, 7
+- **BD**: m5, m7, m13, m15, covers 5, 7
+- **B'D'**: the four corners m0, m2, m8, m10, covers 0, 2, 8
+- **a = A + C + BD + B'D'**
+
+**Segment b** (0 only at 5 and 6):
+
+| AB \ CD | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 1 | 1 | 1 | 1 |
+| 01 | 1 | 0 | 1 | 0 |
+| 11 | X | X | X | X |
+| 10 | 1 | 1 | X | X |
+
+- **B'**: top and bottom rows (m0–m3, m8–m11), covers 0, 1, 2, 3, 8, 9
+- **C'D'**: the CD = 00 column, covers 4 (and 0, 8)
+- **CD**: the CD = 11 column, covers 7 (and 3)
+- **b = B' + C'D' + CD**
+
+**Segment c** (0 only at 2):
+
+| AB \ CD | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 1 | 1 | 1 | 0 |
+| 01 | 1 | 1 | 1 | 1 |
+| 11 | X | X | X | X |
+| 10 | 1 | 1 | X | X |
+
+- **C'**: the two left-hand columns, covers 0, 1, 4, 5, 8, 9
+- **D**: the two middle columns, covers 3, 7 (and 1, 5, 9)
+- **B**: the middle two rows, covers 6 (and 4, 5, 7)
+- **c = B + C' + D**. No AND gates are needed, since every term is a single literal.
+
+**Segment d** (0 at 1, 4, 7):
+
+| AB \ CD | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 1 | 0 | 1 | 1 |
+| 01 | 0 | 1 | 0 | 1 |
+| 11 | X | X | X | X |
+| 10 | 1 | 1 | X | X |
+
+- **A**: bottom two rows, covers 8, 9
+- **B'D'**: the four corners, covers 0, 2, 8
+- **B'C**: m2, m3, m10, m11, covers 2, 3
+- **CD'**: the CD = 10 column, covers 6 (and 2)
+- **BC'D**: m5 + m13 (don't-care), covers 5. This is a group of only two, because m5's other neighbours (m1, m4, m7) are all 0.
+- **d = A + B'C + B'D' + CD' + BC'D**
+
+**Segment e** (1 only at 0, 2, 6, 8):
+
+| AB \ CD | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 1 | 0 | 0 | 1 |
+| 01 | 0 | 0 | 0 | 1 |
+| 11 | X | X | X | X |
+| 10 | 1 | 0 | X | X |
+
+- **B'D'**: the four corners, covers 0, 2, 8
+- **CD'**: the CD = 10 column, covers 6 (and 2)
+- **e = B'D' + CD'**
+
+**Segment f** (0 at 1, 2, 3, 7):
+
+| AB \ CD | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 1 | 0 | 0 | 0 |
+| 01 | 1 | 1 | 0 | 1 |
+| 11 | X | X | X | X |
+| 10 | 1 | 1 | X | X |
+
+- **A**: bottom two rows, covers 8, 9
+- **C'D'**: the CD = 00 column, covers 0 (and 4, 8)
+- **BC'**: m4, m5, m12, m13, covers 4, 5
+- **BD'**: m4, m6, m12, m14, covers 6 (and 4)
+- **f = A + C'D' + BC' + BD'**
+
+**Segment g** (0 at 0, 1, 7):
+
+| AB \ CD | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 00 | 0 | 0 | 1 | 1 |
+| 01 | 1 | 1 | 0 | 1 |
+| 11 | X | X | X | X |
+| 10 | 1 | 1 | X | X |
+
+- **A**: bottom two rows, covers 8, 9
+- **B'C**: m2, m3, m10, m11, covers 2, 3
+- **BC'**: m4, m5, m12, m13, covers 4, 5
+- **CD'**: the CD = 10 column, covers 6 (and 2)
+- **g = A + B'C + BC' + CD'**
+
+**Summary and shared terms**
 
 | Segment | Expression                  |
 | ------- | --------------------------- |
@@ -625,13 +799,42 @@ Groups: the bottom two rows (**A**), the two right-hand columns (**C**), the blo
 | f       | A + C'D' + BC' + BD'        |
 | g       | A + B'C + BC' + CD'         |
 
-Shared terms save gates: B'D' appears in a, d and e; CD' appears in d, e and g; BC' and B'C appear in d, f and g. Use these to state how many gates sharing saves.
+The seven equations use 16 product terms in total, but only **9 are different**: BD, B'D', C'D', CD, B'C, CD', BC', BD' (2-input ANDs) and BC'D (3-input AND). Each AND gate is built once and its output is shared by every segment that needs it. For example, B'D' feeds a, d and e, and CD' feeds d, e and g. Sharing saves **7 AND gates** (16 − 9). Single-literal terms such as A, B, B', C', D need no AND gate at all. The decoder therefore needs 8 AND2, 1 AND3, 7 OR gates (one per segment) and 3 NOT gates (B', C', D'), matching Section 4.4.
 
-**Ten’s decoder (inputs U1 U0, state 11 is a don't-care)**
+## 6.7 Tens BCD-to-7-segment decoder
 
-a = U0', b = 1, c = U1', d = U0', e = U0', f = U1'·U0', g = U1
+Each segment from Section 5.11 is a 2-variable map (rows U1, columns U0), with state 11 as a don't-care.
 
-Segment b is permanently on because digits 0, 1 and 2 all use it. This is why a separate small tens decoder is worth it, and it is the "optional saving" the project guide hints at.
+| Segment | Map (U1U0 = 00, 01, 10, 11) | Group | Equation |
+|---|---|---|---|
+| a | 1, 0, 1, X | U0 = 0 column (00, 10) | **a = U0'** |
+| b | 1, 1, 1, X | whole map | **b = 1** |
+| c | 1, 1, 0, X | U1 = 0 row (00, 01) | **c = U1'** |
+| d | 1, 0, 1, X | U0 = 0 column | **d = U0'** |
+| e | 1, 0, 1, X | U0 = 0 column | **e = U0'** |
+| f | 1, 0, 0, X | single cell 00 | **f = U1'·U0'** |
+| g | 0, 0, 1, X | U1 = 1 row (10, 11) | **g = U1** |
+
+**Boolean algebra step for f.** By De Morgan's theorem:
+
+f = U1'·U0' = (U1 + U0)'
+
+so segment f is a single 2-input **NOR** gate, instead of an AND gate fed by two inverters.
+
+Segment b is permanently on because digits 0, 1 and 2 all use it, so it is tied to a constant 1. Segments a, d and e share one wire (U0'). The whole tens decoder therefore needs only 2 NOT gates, 1 NOR gate and a constant, compared with 19 gates for a full BCD decoder. This is why a separate, smaller tens decoder was designed rather than reusing the units decoder.
+
+## 6.8 Final equations
+
+| Block | Equations |
+|---|---|
+| Units counter | T0 = EN; T1 = EN·Q3'·Q0; T2 = EN·Q1·Q0; T3 = EN·(Q2·Q1·Q0 + Q3·Q0) |
+| Carry | C = EN·Q3·Q0 |
+| Tens counter | TU0 = C; TU1 = C·U0 |
+| Limit detector | DET = U1·Q0 |
+| Control | CLR = T'; EN = ALERT' |
+| Alert latch | S = DET; R = T'; ALERT = (R + Q')'; Q' = (S + ALERT)' |
+| Units decoder | a = A + C + BD + B'D'; b = B' + C'D' + CD; c = B + C' + D; d = A + B'C + B'D' + CD' + BC'D; e = B'D' + CD'; f = A + C'D' + BC' + BD'; g = A + B'C + BC' + CD' |
+| Tens decoder | a = d = e = U0'; b = 1; c = U1'; f = (U1 + U0)'; g = U1 |
 
 ---
 **Reference
