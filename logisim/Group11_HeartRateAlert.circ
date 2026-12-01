@@ -58,33 +58,383 @@
     <a name="circuit" val="main"/>
     <a name="circuitnamedboxfixedsize" val="true"/>
     <a name="simulationFrequency" val="1.0"/>
-    <comp lib="0" loc="(100,180)" name="Clock">
+    <comp lib="0" loc="(110,200)" name="Constant"/>
+    <comp lib="0" loc="(130,60)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="T"/>
+    </comp>
+    <comp lib="0" loc="(140,150)" name="Clock">
       <a name="appearance" val="NewPins"/>
     </comp>
-    <comp lib="0" loc="(190,110)" name="Pin">
+    <comp lib="0" loc="(150,100)" name="Pin">
       <a name="appearance" val="classic"/>
       <a name="label" val="DET"/>
       <a name="type" val="output"/>
     </comp>
-    <comp lib="0" loc="(200,180)" name="Constant"/>
-    <comp lib="0" loc="(70,250)" name="Tunnel">
+    <comp lib="0" loc="(90,250)" name="Tunnel">
       <a name="label" val="SIG"/>
     </comp>
-    <comp lib="0" loc="(80,110)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="label" val="T"/>
-    </comp>
-    <comp lib="1" loc="(110,330)" name="AND Gate"/>
-    <comp lib="1" loc="(120,440)" name="NOR Gate"/>
-    <comp lib="1" loc="(200,250)" name="NOT Gate"/>
-    <comp lib="1" loc="(220,330)" name="OR Gate"/>
-    <comp lib="5" loc="(170,400)" name="T Flip-Flop">
+    <comp lib="1" loc="(120,300)" name="NOT Gate"/>
+    <comp lib="1" loc="(140,350)" name="AND Gate"/>
+    <comp lib="1" loc="(140,420)" name="OR Gate"/>
+    <comp lib="1" loc="(150,500)" name="NOR Gate"/>
+    <comp lib="5" loc="(380,50)" name="T Flip-Flop">
       <a name="appearance" val="logisim_evolution"/>
+      <a name="label" val="Q0"/>
     </comp>
-    <comp lib="6" loc="(200,520)" name="LED"/>
-    <comp lib="6" loc="(70,510)" name="7-Segment Display"/>
-    <comp lib="9" loc="(130,639)" name="Text">
+    <comp lib="6" loc="(390,150)" name="7-Segment Display">
+      <a name="label" val="TENS"/>
+    </comp>
+    <comp lib="6" loc="(400,250)" name="LED">
+      <a name="label" val="ALERT"/>
+    </comp>
+    <comp lib="9" loc="(186,260)" name="Text">
+      <a name="text" val="Tunnel"/>
+    </comp>
+    <comp lib="9" loc="(186,305)" name="Text">
+      <a name="text" val="NOT Gate"/>
+    </comp>
+    <comp lib="9" loc="(187,427)" name="Text">
+      <a name="text" val="OR Gate"/>
+    </comp>
+    <comp lib="9" loc="(187,65)" name="Text">
+      <a name="text" val="Input Pin"/>
+    </comp>
+    <comp lib="9" loc="(187,65)" name="Text">
+      <a name="text" val="Input Pin"/>
+    </comp>
+    <comp lib="9" loc="(189,156)" name="Text">
+      <a name="text" val="Clock"/>
+    </comp>
+    <comp lib="9" loc="(189,353)" name="Text">
+      <a name="text" val="AND Gate"/>
+    </comp>
+    <comp lib="9" loc="(199,204)" name="Text">
+      <a name="text" val="Constant 1"/>
+    </comp>
+    <comp lib="9" loc="(202,506)" name="Text">
+      <a name="text" val="NOR Gate"/>
+    </comp>
+    <comp lib="9" loc="(209,109)" name="Text">
+      <a name="text" val="Output Pin"/>
+    </comp>
+    <comp lib="9" loc="(437,298)" name="Text">
       <a name="text" val="Text Label"/>
     </comp>
+    <comp lib="9" loc="(499,86)" name="Text">
+      <a name="text" val="T Flip-Flop"/>
+    </comp>
+    <comp lib="9" loc="(507,262)" name="Text">
+      <a name="text" val="LED"/>
+    </comp>
+    <comp lib="9" loc="(525,183)" name="Text">
+      <a name="text" val="7-segment display"/>
+    </comp>
+  </circuit>
+  <circuit name="decoder_units">
+    <a name="appearance" val="logisim_evolution"/>
+    <a name="circuit" val="decoder_units"/>
+    <a name="circuitnamedboxfixedsize" val="true"/>
+    <a name="simulationFrequency" val="1.0"/>
+    <comp lib="0" loc="(110,120)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="A"/>
+    </comp>
+    <comp lib="0" loc="(110,170)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="B"/>
+    </comp>
+    <comp lib="0" loc="(110,220)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="C"/>
+    </comp>
+    <comp lib="0" loc="(110,270)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="D"/>
+    </comp>
+    <comp lib="0" loc="(1460,140)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="seg_b"/>
+      <a name="type" val="output"/>
+    </comp>
+    <comp lib="0" loc="(1460,190)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="seg_c"/>
+      <a name="type" val="output"/>
+    </comp>
+    <comp lib="0" loc="(1460,240)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="seg_d"/>
+      <a name="type" val="output"/>
+    </comp>
+    <comp lib="0" loc="(1460,300)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="seg_e"/>
+      <a name="type" val="output"/>
+    </comp>
+    <comp lib="0" loc="(1460,360)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="seg_f"/>
+      <a name="type" val="output"/>
+    </comp>
+    <comp lib="0" loc="(1460,420)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="seg_g"/>
+      <a name="type" val="output"/>
+    </comp>
+    <comp lib="0" loc="(1460,80)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="seg_a"/>
+      <a name="type" val="output"/>
+    </comp>
+    <comp lib="1" loc="(460,320)" name="NOT Gate"/>
+    <comp lib="1" loc="(460,390)" name="NOT Gate"/>
+    <comp lib="1" loc="(460,450)" name="NOT Gate"/>
+    <comp lib="1" loc="(840,1060)" name="AND Gate"/>
+    <comp lib="1" loc="(840,1140)" name="AND Gate"/>
+    <comp lib="1" loc="(840,500)" name="AND Gate"/>
+    <comp lib="1" loc="(840,580)" name="AND Gate"/>
+    <comp lib="1" loc="(840,660)" name="AND Gate"/>
+    <comp lib="1" loc="(840,740)" name="AND Gate"/>
+    <comp lib="1" loc="(840,820)" name="AND Gate"/>
+    <comp lib="1" loc="(840,900)" name="AND Gate"/>
+    <comp lib="1" loc="(840,980)" name="AND Gate"/>
+    <comp lib="9" loc="(1149,448)" name="Text">
+      <a name="text" val="Input from Rails"/>
+    </comp>
+    <comp lib="9" loc="(1150,1064)" name="Text">
+      <a name="text" val="B - D'"/>
+    </comp>
+    <comp lib="9" loc="(1150,500)" name="Text">
+      <a name="text" val="B - D"/>
+    </comp>
+    <comp lib="9" loc="(1150,669)" name="Text">
+      <a name="text" val="C' - D'"/>
+    </comp>
+    <comp lib="9" loc="(1150,827)" name="Text">
+      <a name="text" val="B' - C"/>
+    </comp>
+    <comp lib="9" loc="(1152,752)" name="Text">
+      <a name="text" val="C - D"/>
+    </comp>
+    <comp lib="9" loc="(1152,904)" name="Text">
+      <a name="text" val="C - D'"/>
+    </comp>
+    <comp lib="9" loc="(1152,983)" name="Text">
+      <a name="text" val="B - C'"/>
+    </comp>
+    <comp lib="9" loc="(1153,1144)" name="Text">
+      <a name="text" val="B - C' - D"/>
+    </comp>
+    <comp lib="9" loc="(1154,585)" name="Text">
+      <a name="text" val="B'- D'"/>
+    </comp>
+    <comp lib="9" loc="(200,1194)" name="Text">
+      <a name="text" val="D"/>
+    </comp>
+    <comp lib="9" loc="(249,1194)" name="Text">
+      <a name="text" val="C"/>
+    </comp>
+    <comp lib="9" loc="(290,1194)" name="Text">
+      <a name="text" val="B"/>
+    </comp>
+    <comp lib="9" loc="(320,1194)" name="Text">
+      <a name="text" val="A"/>
+    </comp>
+    <comp lib="9" loc="(521,1193)" name="Text">
+      <a name="text" val="B'"/>
+    </comp>
+    <comp lib="9" loc="(571,1193)" name="Text">
+      <a name="text" val="C'"/>
+    </comp>
+    <comp lib="9" loc="(621,1194)" name="Text">
+      <a name="text" val="D'"/>
+    </comp>
+    <comp lib="9" loc="(762,1068)" name="Text">
+      <a name="font" val="SansSerif bold 20"/>
+      <a name="text" val="8"/>
+    </comp>
+    <comp lib="9" loc="(762,505)" name="Text">
+      <a name="font" val="SansSerif bold 20"/>
+      <a name="text" val="1"/>
+    </comp>
+    <comp lib="9" loc="(764,587)" name="Text">
+      <a name="font" val="SansSerif bold 20"/>
+      <a name="text" val="2"/>
+    </comp>
+    <comp lib="9" loc="(764,988)" name="Text">
+      <a name="text" val="7"/>
+    </comp>
+    <comp lib="9" loc="(765,668)" name="Text">
+      <a name="font" val="SansSerif bold 20"/>
+      <a name="text" val="3"/>
+    </comp>
+    <comp lib="9" loc="(766,746)" name="Text">
+      <a name="text" val="4"/>
+    </comp>
+    <comp lib="9" loc="(766,907)" name="Text">
+      <a name="font" val="SansSerif bold 20"/>
+      <a name="text" val="6"/>
+    </comp>
+    <comp lib="9" loc="(768,1147)" name="Text">
+      <a name="font" val="SansSerif bold 20"/>
+      <a name="text" val="9"/>
+    </comp>
+    <comp lib="9" loc="(768,828)" name="Text">
+      <a name="font" val="SansSerif bold 20"/>
+      <a name="text" val="5"/>
+    </comp>
+    <comp lib="9" loc="(849,450)" name="Text">
+      <a name="text" val="AND column"/>
+    </comp>
+    <comp lib="9" loc="(918,745)" name="Text">
+      <a name="text" val="CD"/>
+    </comp>
+    <comp lib="9" loc="(920,826)" name="Text">
+      <a name="text" val="B'C"/>
+    </comp>
+    <comp lib="9" loc="(921,506)" name="Text">
+      <a name="text" val="BD"/>
+    </comp>
+    <comp lib="9" loc="(921,906)" name="Text">
+      <a name="text" val="CD'"/>
+    </comp>
+    <comp lib="9" loc="(922,1067)" name="Text">
+      <a name="text" val="BD'"/>
+    </comp>
+    <comp lib="9" loc="(923,985)" name="Text">
+      <a name="text" val="BC'"/>
+    </comp>
+    <comp lib="9" loc="(924,587)" name="Text">
+      <a name="text" val="B'D'"/>
+    </comp>
+    <comp lib="9" loc="(925,666)" name="Text">
+      <a name="text" val="C'D'"/>
+    </comp>
+    <comp lib="9" loc="(927,1145)" name="Text">
+      <a name="text" val="BC'D"/>
+    </comp>
+    <wire from="(110,120)" to="(320,120)"/>
+    <wire from="(110,170)" to="(290,170)"/>
+    <wire from="(110,220)" to="(250,220)"/>
+    <wire from="(110,270)" to="(200,270)"/>
+    <wire from="(1450,190)" to="(1450,200)"/>
+    <wire from="(1450,240)" to="(1450,250)"/>
+    <wire from="(200,1160)" to="(200,1170)"/>
+    <wire from="(200,1160)" to="(790,1160)"/>
+    <wire from="(200,270)" to="(200,450)"/>
+    <wire from="(200,450)" to="(200,520)"/>
+    <wire from="(200,450)" to="(430,450)"/>
+    <wire from="(200,520)" to="(200,760)"/>
+    <wire from="(200,520)" to="(750,520)"/>
+    <wire from="(200,760)" to="(200,1160)"/>
+    <wire from="(200,760)" to="(750,760)"/>
+    <wire from="(250,220)" to="(250,390)"/>
+    <wire from="(250,390)" to="(250,720)"/>
+    <wire from="(250,390)" to="(430,390)"/>
+    <wire from="(250,720)" to="(250,840)"/>
+    <wire from="(250,720)" to="(750,720)"/>
+    <wire from="(250,840)" to="(250,880)"/>
+    <wire from="(250,840)" to="(750,840)"/>
+    <wire from="(250,880)" to="(250,1170)"/>
+    <wire from="(250,880)" to="(750,880)"/>
+    <wire from="(290,1040)" to="(290,1120)"/>
+    <wire from="(290,1040)" to="(750,1040)"/>
+    <wire from="(290,1120)" to="(290,1170)"/>
+    <wire from="(290,1120)" to="(790,1120)"/>
+    <wire from="(290,170)" to="(290,320)"/>
+    <wire from="(290,320)" to="(290,480)"/>
+    <wire from="(290,320)" to="(430,320)"/>
+    <wire from="(290,480)" to="(290,960)"/>
+    <wire from="(290,480)" to="(750,480)"/>
+    <wire from="(290,960)" to="(290,1040)"/>
+    <wire from="(290,960)" to="(750,960)"/>
+    <wire from="(320,120)" to="(320,1170)"/>
+    <wire from="(460,320)" to="(520,320)"/>
+    <wire from="(460,390)" to="(570,390)"/>
+    <wire from="(460,450)" to="(620,450)"/>
+    <wire from="(520,320)" to="(520,560)"/>
+    <wire from="(520,560)" to="(520,800)"/>
+    <wire from="(520,560)" to="(750,560)"/>
+    <wire from="(520,800)" to="(520,1170)"/>
+    <wire from="(520,800)" to="(750,800)"/>
+    <wire from="(570,1000)" to="(570,1140)"/>
+    <wire from="(570,1000)" to="(750,1000)"/>
+    <wire from="(570,1140)" to="(570,1170)"/>
+    <wire from="(570,1140)" to="(750,1140)"/>
+    <wire from="(570,390)" to="(570,640)"/>
+    <wire from="(570,640)" to="(570,1000)"/>
+    <wire from="(570,640)" to="(750,640)"/>
+    <wire from="(620,1080)" to="(620,1170)"/>
+    <wire from="(620,1080)" to="(750,1080)"/>
+    <wire from="(620,450)" to="(620,600)"/>
+    <wire from="(620,600)" to="(620,680)"/>
+    <wire from="(620,600)" to="(750,600)"/>
+    <wire from="(620,680)" to="(620,920)"/>
+    <wire from="(620,680)" to="(750,680)"/>
+    <wire from="(620,920)" to="(620,1080)"/>
+    <wire from="(620,920)" to="(750,920)"/>
+    <wire from="(770,1000)" to="(790,1000)"/>
+    <wire from="(770,1040)" to="(790,1040)"/>
+    <wire from="(770,1080)" to="(790,1080)"/>
+    <wire from="(770,480)" to="(790,480)"/>
+    <wire from="(770,520)" to="(790,520)"/>
+    <wire from="(770,560)" to="(790,560)"/>
+    <wire from="(770,600)" to="(790,600)"/>
+    <wire from="(770,640)" to="(790,640)"/>
+    <wire from="(770,680)" to="(790,680)"/>
+    <wire from="(770,720)" to="(790,720)"/>
+    <wire from="(770,760)" to="(790,760)"/>
+    <wire from="(770,800)" to="(790,800)"/>
+    <wire from="(770,840)" to="(790,840)"/>
+    <wire from="(770,880)" to="(790,880)"/>
+    <wire from="(770,920)" to="(790,920)"/>
+    <wire from="(770,960)" to="(790,960)"/>
+    <wire from="(780,1140)" to="(790,1140)"/>
+    <wire from="(840,1060)" to="(900,1060)"/>
+    <wire from="(840,1140)" to="(900,1140)"/>
+    <wire from="(840,500)" to="(900,500)"/>
+    <wire from="(840,580)" to="(900,580)"/>
+    <wire from="(840,660)" to="(900,660)"/>
+    <wire from="(840,740)" to="(900,740)"/>
+    <wire from="(840,820)" to="(900,820)"/>
+    <wire from="(840,900)" to="(900,900)"/>
+    <wire from="(840,980)" to="(900,980)"/>
+  </circuit>
+  <circuit name="decoder_tens">
+    <a name="appearance" val="logisim_evolution"/>
+    <a name="circuit" val="decoder_tens"/>
+    <a name="circuitnamedboxfixedsize" val="true"/>
+    <a name="simulationFrequency" val="1.0"/>
+  </circuit>
+  <circuit name="units_counter">
+    <a name="appearance" val="logisim_evolution"/>
+    <a name="circuit" val="units_counter"/>
+    <a name="circuitnamedboxfixedsize" val="true"/>
+    <a name="simulationFrequency" val="1.0"/>
+  </circuit>
+  <circuit name="tens_counter">
+    <a name="appearance" val="logisim_evolution"/>
+    <a name="circuit" val="tens_counter"/>
+    <a name="circuitnamedboxfixedsize" val="true"/>
+    <a name="simulationFrequency" val="1.0"/>
+  </circuit>
+  <circuit name="detector">
+    <a name="appearance" val="logisim_evolution"/>
+    <a name="circuit" val="detector"/>
+    <a name="circuitnamedboxfixedsize" val="true"/>
+    <a name="simulationFrequency" val="1.0"/>
+  </circuit>
+  <circuit name="alert_latch">
+    <a name="appearance" val="logisim_evolution"/>
+    <a name="circuit" val="alert_latch"/>
+    <a name="circuitnamedboxfixedsize" val="true"/>
+    <a name="simulationFrequency" val="1.0"/>
+  </circuit>
+  <circuit name="control">
+    <a name="appearance" val="logisim_evolution"/>
+    <a name="circuit" val="control"/>
+    <a name="circuitnamedboxfixedsize" val="true"/>
+    <a name="simulationFrequency" val="1.0"/>
   </circuit>
 </project>

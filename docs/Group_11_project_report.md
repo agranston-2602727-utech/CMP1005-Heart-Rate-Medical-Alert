@@ -860,7 +860,7 @@ The circuit was built in Logisim-evolution as one project file with a separate s
 ![Figure 7.1: Units BCD-to-7-segment decoder](images/fig7-1-decoder-units.png)
 *Figure 7.1: `decoder_units` subcircuit*
 
-**Inputs:** A, B, C, D (= Q3, Q2, Q1, Q0). **Outputs:** segments a–g.
+**Inputs:** A, B, C, D (= Q3, Q2, Q1, Q0). **Outputs:** segments a–g, labelled `seg_a`–`seg_g` in Logisim, because Logisim labels are not case-sensitive and `a`–`d` would otherwise clash with the inputs `A`–`D`.
 
 Three NOT gates produce B', C' and D'. The nine product terms (BD, B'D', C'D', CD, B'C, CD', BC', BD' and BC'D) are each built once from an AND gate, and each output is fanned out to every segment that uses it. One OR gate per segment then forms the sum. In total the decoder uses 8 AND2, 1 AND3, 7 OR and 3 NOT gates.
 
@@ -869,7 +869,7 @@ Three NOT gates produce B', C' and D'. The nine product terms (BD, B'D', C'D', C
 ![Figure 7.2: Tens BCD-to-7-segment decoder](images/fig7-2-decoder-tens.png)
 *Figure 7.2: `decoder_tens` subcircuit*
 
-**Inputs:** U1, U0. **Outputs:** segments a–g.
+**Inputs:** U1, U0. **Outputs:** segments a–g (labelled `seg_a`–`seg_g`, as in the units decoder).
 
 U0' (one NOT gate) drives segments a, d and e. U1' (one NOT gate) drives c. Segment f is a single NOR gate, (U1 + U0)'. Segment g is wired straight from U1, and segment b is tied to a constant 1.
 
