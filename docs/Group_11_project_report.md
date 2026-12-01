@@ -928,7 +928,23 @@ The main circuit connects the subcircuits as shown in the block diagram (Figure 
 **Totals for the complete system:** 6 T flip-flops, 13 AND2, 4 AND3, 8 OR, 7 NOT and 3 NOR2 gates, 1 constant, 2 7-segment displays, 1 LED, 1 input pin and 1 clock (Section 4.4).
 
 ---
-**Reference
+# Limitation and Improvement
+
+
+
+
+
+
+
+
+
+
+
+
+
+--- 
+
+# Reference
 
 Burch, C. (n.d.). _Logisim: Library reference_. [http://www.cburch.com/logisim/docs.html](http://www.cburch.com/logisim/docs.html)
 
