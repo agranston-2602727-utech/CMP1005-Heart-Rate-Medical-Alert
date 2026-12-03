@@ -6,6 +6,9 @@
     <tool name="Pin">
       <a name="appearance" val="classic"/>
     </tool>
+    <tool name="Tunnel">
+      <a name="facing" val="east"/>
+    </tool>
   </lib>
   <lib desc="#Gates" name="1"/>
   <lib desc="#Plexers" name="2"/>
@@ -451,15 +454,10 @@
       <a name="label" val="b"/>
       <a name="type" val="output"/>
     </comp>
-    <comp lib="0" loc="(800,70)" name="Pin">
+    <comp lib="0" loc="(800,80)" name="Pin">
       <a name="appearance" val="NewPins"/>
       <a name="facing" val="west"/>
       <a name="label" val="a"/>
-      <a name="type" val="output"/>
-    </comp>
-    <comp lib="0" loc="(800,70)" name="Pin">
-      <a name="appearance" val="NewPins"/>
-      <a name="facing" val="west"/>
       <a name="type" val="output"/>
     </comp>
     <comp lib="1" loc="(210,90)" name="NOT Gate"/>
@@ -490,23 +488,302 @@
     <wire from="(60,540)" to="(420,540)"/>
     <wire from="(60,90)" to="(180,90)"/>
     <wire from="(60,90)" to="(60,500)"/>
-    <wire from="(790,70)" to="(790,270)"/>
-    <wire from="(790,70)" to="(800,70)"/>
+    <wire from="(790,80)" to="(790,270)"/>
+    <wire from="(790,80)" to="(800,80)"/>
   </circuit>
   <circuit name="units_counter">
     <a name="appearance" val="logisim_evolution"/>
     <a name="circuit" val="units_counter"/>
     <a name="circuitnamedboxfixedsize" val="true"/>
     <a name="simulationFrequency" val="1.0"/>
-    <comp lib="0" loc="(340,190)" name="Pin">
-      <a name="appearance" val="NewPins"/>
+    <comp lib="0" loc="(1010,970)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="Q0"/>
     </comp>
-    <comp lib="0" loc="(340,280)" name="Pin">
-      <a name="appearance" val="NewPins"/>
+    <comp lib="0" loc="(1040,940)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="Q3"/>
     </comp>
-    <comp lib="0" loc="(340,370)" name="Pin">
-      <a name="appearance" val="NewPins"/>
+    <comp lib="0" loc="(1070,160)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="T3"/>
     </comp>
+    <comp lib="0" loc="(1080,200)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="CLK"/>
+    </comp>
+    <comp lib="0" loc="(1100,920)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="EN"/>
+    </comp>
+    <comp lib="0" loc="(1110,240)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="CLR"/>
+    </comp>
+    <comp lib="0" loc="(1140,750)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="EN"/>
+    </comp>
+    <comp lib="0" loc="(1160,160)" name="Tunnel">
+      <a name="label" val="Q3"/>
+    </comp>
+    <comp lib="0" loc="(1270,730)" name="Tunnel">
+      <a name="label" val="T3"/>
+    </comp>
+    <comp lib="0" loc="(1320,940)" name="Tunnel">
+      <a name="label" val="C"/>
+    </comp>
+    <comp lib="0" loc="(1390,610)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="Q1"/>
+    </comp>
+    <comp lib="0" loc="(1400,470)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="Q2"/>
+    </comp>
+    <comp lib="0" loc="(1410,760)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="Q0"/>
+    </comp>
+    <comp lib="0" loc="(1410,900)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="C"/>
+    </comp>
+    <comp lib="0" loc="(1430,340)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="Q3"/>
+    </comp>
+    <comp lib="0" loc="(1490,760)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="Q0"/>
+      <a name="type" val="output"/>
+    </comp>
+    <comp lib="0" loc="(1510,340)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="Q3"/>
+      <a name="type" val="output"/>
+    </comp>
+    <comp lib="0" loc="(1510,610)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="Q1"/>
+      <a name="type" val="output"/>
+    </comp>
+    <comp lib="0" loc="(1540,470)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="Q2"/>
+      <a name="type" val="output"/>
+    </comp>
+    <comp lib="0" loc="(1550,900)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="C"/>
+      <a name="type" val="output"/>
+    </comp>
+    <comp lib="0" loc="(470,170)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="EN"/>
+    </comp>
+    <comp lib="0" loc="(490,210)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="CLK"/>
+    </comp>
+    <comp lib="0" loc="(520,250)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="CLR"/>
+    </comp>
+    <comp lib="0" loc="(530,870)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="label" val="CLR"/>
+    </comp>
+    <comp lib="0" loc="(540,470)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="label" val="CLK"/>
+    </comp>
+    <comp lib="0" loc="(540,470)" name="Tunnel">
+      <a name="label" val="CLK"/>
+    </comp>
+    <comp lib="0" loc="(540,690)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="label" val="EN"/>
+    </comp>
+    <comp lib="0" loc="(540,690)" name="Tunnel">
+      <a name="label" val="EN"/>
+    </comp>
+    <comp lib="0" loc="(540,870)" name="Tunnel">
+      <a name="label" val="CLR"/>
+    </comp>
+    <comp lib="0" loc="(560,170)" name="Tunnel">
+      <a name="label" val="Q0"/>
+    </comp>
+    <comp lib="0" loc="(670,160)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="T1"/>
+    </comp>
+    <comp lib="0" loc="(670,340)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="Q3"/>
+    </comp>
+    <comp lib="0" loc="(680,200)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="CLK"/>
+    </comp>
+    <comp lib="0" loc="(710,240)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="CLR"/>
+    </comp>
+    <comp lib="0" loc="(730,390)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="EN"/>
+    </comp>
+    <comp lib="0" loc="(750,160)" name="Tunnel">
+      <a name="label" val="Q1"/>
+    </comp>
+    <comp lib="0" loc="(770,600)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="Q0"/>
+    </comp>
+    <comp lib="0" loc="(790,530)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="EN"/>
+    </comp>
+    <comp lib="0" loc="(790,660)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="Q1"/>
+    </comp>
+    <comp lib="0" loc="(800,410)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="Q0"/>
+    </comp>
+    <comp lib="0" loc="(810,570)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="Q1"/>
+    </comp>
+    <comp lib="0" loc="(830,630)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="Q2"/>
+    </comp>
+    <comp lib="0" loc="(860,770)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="Q0"/>
+    </comp>
+    <comp lib="0" loc="(870,160)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="T2"/>
+    </comp>
+    <comp lib="0" loc="(870,670)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="Q0"/>
+    </comp>
+    <comp lib="0" loc="(870,730)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="Q3"/>
+    </comp>
+    <comp lib="0" loc="(880,200)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="CLK"/>
+    </comp>
+    <comp lib="0" loc="(910,240)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="CLR"/>
+    </comp>
+    <comp lib="0" loc="(910,390)" name="Tunnel">
+      <a name="label" val="T1"/>
+    </comp>
+    <comp lib="0" loc="(950,550)" name="Tunnel">
+      <a name="label" val="T2"/>
+    </comp>
+    <comp lib="0" loc="(970,160)" name="Tunnel">
+      <a name="label" val="Q2"/>
+    </comp>
+    <comp lib="1" loc="(1050,710)" name="OR Gate"/>
+    <comp lib="1" loc="(1220,940)" name="AND Gate">
+      <a name="inputs" val="3"/>
+    </comp>
+    <comp lib="1" loc="(1250,730)" name="AND Gate"/>
+    <comp lib="1" loc="(730,340)" name="NOT Gate"/>
+    <comp lib="1" loc="(900,390)" name="AND Gate">
+      <a name="inputs" val="3"/>
+    </comp>
+    <comp lib="1" loc="(910,550)" name="AND Gate">
+      <a name="inputs" val="3"/>
+    </comp>
+    <comp lib="1" loc="(940,650)" name="AND Gate">
+      <a name="inputs" val="3"/>
+    </comp>
+    <comp lib="1" loc="(940,750)" name="AND Gate"/>
+    <comp lib="5" loc="(1090,150)" name="T Flip-Flop">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="label" val="FF3"/>
+    </comp>
+    <comp lib="5" loc="(500,160)" name="T Flip-Flop">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="label" val="FF0"/>
+    </comp>
+    <comp lib="5" loc="(690,150)" name="T Flip-Flop">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="label" val="FF1"/>
+    </comp>
+    <comp lib="5" loc="(890,150)" name="T Flip-Flop">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="label" val="FF2"/>
+    </comp>
+    <wire from="(1010,970)" to="(1140,970)"/>
+    <wire from="(1040,940)" to="(1170,940)"/>
+    <wire from="(1050,710)" to="(1200,710)"/>
+    <wire from="(1070,160)" to="(1080,160)"/>
+    <wire from="(1100,920)" to="(1170,920)"/>
+    <wire from="(1110,210)" to="(1110,240)"/>
+    <wire from="(1140,160)" to="(1160,160)"/>
+    <wire from="(1140,750)" to="(1200,750)"/>
+    <wire from="(1140,960)" to="(1140,970)"/>
+    <wire from="(1140,960)" to="(1170,960)"/>
+    <wire from="(1220,940)" to="(1320,940)"/>
+    <wire from="(1250,730)" to="(1270,730)"/>
+    <wire from="(1390,610)" to="(1510,610)"/>
+    <wire from="(1400,470)" to="(1540,470)"/>
+    <wire from="(1410,760)" to="(1490,760)"/>
+    <wire from="(1410,900)" to="(1550,900)"/>
+    <wire from="(1430,340)" to="(1510,340)"/>
+    <wire from="(470,170)" to="(490,170)"/>
+    <wire from="(520,220)" to="(520,250)"/>
+    <wire from="(530,870)" to="(540,870)"/>
+    <wire from="(550,170)" to="(560,170)"/>
+    <wire from="(670,160)" to="(680,160)"/>
+    <wire from="(670,340)" to="(700,340)"/>
+    <wire from="(710,210)" to="(710,240)"/>
+    <wire from="(730,340)" to="(840,340)"/>
+    <wire from="(730,390)" to="(850,390)"/>
+    <wire from="(740,160)" to="(750,160)"/>
+    <wire from="(770,600)" to="(860,600)"/>
+    <wire from="(790,530)" to="(860,530)"/>
+    <wire from="(790,660)" to="(830,660)"/>
+    <wire from="(800,410)" to="(850,410)"/>
+    <wire from="(810,570)" to="(840,570)"/>
+    <wire from="(830,630)" to="(890,630)"/>
+    <wire from="(830,650)" to="(830,660)"/>
+    <wire from="(830,650)" to="(890,650)"/>
+    <wire from="(840,340)" to="(840,370)"/>
+    <wire from="(840,370)" to="(850,370)"/>
+    <wire from="(840,550)" to="(840,570)"/>
+    <wire from="(840,550)" to="(860,550)"/>
+    <wire from="(860,570)" to="(860,600)"/>
+    <wire from="(860,770)" to="(890,770)"/>
+    <wire from="(870,160)" to="(880,160)"/>
+    <wire from="(870,670)" to="(890,670)"/>
+    <wire from="(870,730)" to="(890,730)"/>
+    <wire from="(900,390)" to="(910,390)"/>
+    <wire from="(910,210)" to="(910,240)"/>
+    <wire from="(910,550)" to="(950,550)"/>
+    <wire from="(940,160)" to="(970,160)"/>
+    <wire from="(940,650)" to="(940,690)"/>
+    <wire from="(940,690)" to="(1000,690)"/>
+    <wire from="(940,750)" to="(950,750)"/>
+    <wire from="(950,730)" to="(1000,730)"/>
+    <wire from="(950,730)" to="(950,750)"/>
   </circuit>
   <circuit name="tens_counter">
     <a name="appearance" val="logisim_evolution"/>
