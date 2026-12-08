@@ -6,7 +6,7 @@
 - [x] [Truth & State Tables](Group_11_project_report.md)
 - [x] [Simplification](Group_11_project_report.md)
 - [x] [Logic Diagrams](Group_11_project_report.md) (text done; figure images still to export)
-- [ ] [Simulation & Testing](Group_11_project_report.md) (tables written; decoder_units digits 0, 2, 4, 5, 7, 9, decoder_tens 0, 1, 2, units_counter UC1–UC4, tens_counter TC1, TC2, TC4 and detector (all 4 cases) passed; other results pending)
+- [ ] [Simulation & Testing](Group_11_project_report.md) (tables written; decoder_units digits 0, 2, 4, 5, 7, 9, decoder_tens 0, 1, 2, units_counter UC1–UC4, tens_counter TC1, TC2, TC4 detector (all 4 cases) and alert_latch (all 7 steps) passed; other results pending)
 - [ ] [Limitations & Improvements](Group_11_project_report.md)
 - [ ] [Member Contributions](Group_11_project_report.md)
 - [ ] [References](Group_11_project_report.md)
@@ -23,7 +23,7 @@
   - [ ] Reconcile the carry gate with the report (circuit: own AND3 for C; report: shared Q3·Q0)
 - [ ] `tens_counter`: built; 0 → 1 → 2 counting and clear (CLR = 1) **passed**; still to test: hold (at 2, set `tcar` = 0, then clock; display must stay 2)
 - [x] `detector`: built and tested; DET-00, DET-01, DET-10, DET-11 all pass (evidence: images/test-detector-00/01/10/11.png)
-- [ ] `alert_latch`: build and test
+- [x] `alert_latch`: built and tested; reset, hold, set, hold-after-set, reset-after-set and the forbidden S = R = 1 case all behave as table 5.8 (evidence: images/test-alert-latch-*.png)
 - [ ] `control`: build and test
 - [ ] `main`: wire the full system (remove temporary pins `ta`–`td`), run T1–T8, capture a timing diagram
 - [ ] Export figures 7.1–7.8 to `docs/images/`

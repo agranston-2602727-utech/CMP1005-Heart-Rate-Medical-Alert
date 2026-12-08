@@ -970,7 +970,13 @@ Each subcircuit is tested on its own before it is connected in `main`, and the c
 | DET-01 | `detector` | U1 = 0, Q0 = 1 (counts 0–19) | DET = 0 | DET = 0 | **Pass** | Figure 8.20 |
 | DET-10 | `detector` | U1 = 1, Q0 = 0 (count 20) | DET = 0 | DET = 0 | **Pass** | Figure 8.21 |
 | DET-11 | `detector` | U1 = 1, Q0 = 1 (count 21) | DET = 1 | DET = 1 | **Pass** | Figure 8.22 |
-| SR | `alert_latch` | S, R sequences | Set, hold, reset as table 5.8 | | Not yet built | |
+| L1 | `alert_latch` | S = 0, R = 1 | Reset: ALERT = 0, ALERT_N = 1 | ALERT = 0, ALERT_N = 1 | **Pass** | Figure 8.23 |
+| L2 | `alert_latch` | then R = 0 (S = R = 0) | Hold: ALERT = 0, ALERT_N = 1 | ALERT = 0, ALERT_N = 1 | **Pass** | Figure 8.24 |
+| L3 | `alert_latch` | then S = 1 (R = 0) | Set: ALERT = 1, ALERT_N = 0 | ALERT = 1, ALERT_N = 0 | **Pass** | Figure 8.25 |
+| L4 | `alert_latch` | then S = 0 (S = R = 0) | Hold: ALERT stays 1 | ALERT = 1, ALERT_N = 0 | **Pass** | Figure 8.26 |
+| L6 | `alert_latch` | then R = 1 (S = 0) | Reset: ALERT = 0, ALERT_N = 1 | ALERT = 0, ALERT_N = 1 | **Pass** | Figure 8.27 |
+| L8a | `alert_latch` | S = 1, R = 1 | Forbidden: both outputs 0 | ALERT = 0, ALERT_N = 0 | **As expected** | Figure 8.28 |
+| L8b | `alert_latch` | then S = 0 (R = 1) | Latch settles reset: ALERT = 0, ALERT_N = 1 | ALERT = 0, ALERT_N = 1 | **Pass** | Figure 8.29 |
 | CTL | `control` | T, ALERT_N | CLR = R = T'; EN = ALERT_N | | Not yet built | |
 
 ![Figure 8.1: decoder_units test, input 0000](images/test-decoder-units-digit0.png)
@@ -1047,6 +1053,29 @@ The limit detector was tested on its own by setting all four combinations of its
 ![Figure 8.22: detector test, U1 = 1, Q0 = 1](images/test-detector-11.png)
 *Figure 8.22: `detector` with U1 = 1 and Q0 = 1 (count 21). DET = 1, which sets the alert latch.*
 
+The alert latch was tested by changing one input at a time through the sequence reset → hold → set → hold → reset, and then the forbidden input S = R = 1. The key result is step L4: after S returns to 0, ALERT stays at 1, so the latch remembers the one-second DET pulse and keeps the alert on (A3). With S = R = 1 both outputs are 0, so ALERT_N is no longer the complement of ALERT; this is why the combination is called forbidden. The state the latch settles in afterwards depends on which input is released first: releasing S first (step L8b) leaves the latch reset, while releasing R first leaves it set. In the complete circuit, when T returns to 0, R rises before the cleared counter brings DET (and therefore S) back to 0, so S = R = 1 can last for a few gate delays; S is always released first, so the latch always ends in the reset state.
+
+![Figure 8.23: alert_latch test, reset](images/test-alert-latch-reset.png)
+*Figure 8.23: `alert_latch` with S = 0 and R = 1. Reset: ALERT = 0, ALERT_N = 1.*
+
+![Figure 8.24: alert_latch test, hold after reset](images/test-alert-latch-hold-reset.png)
+*Figure 8.24: S = R = 0 after the reset. The latch holds ALERT = 0.*
+
+![Figure 8.25: alert_latch test, set](images/test-alert-latch-set.png)
+*Figure 8.25: S = 1, R = 0 (count 21 reached). Set: ALERT = 1, ALERT_N = 0.*
+
+![Figure 8.26: alert_latch test, hold after set](images/test-alert-latch-hold-set.png)
+*Figure 8.26: S = R = 0 after the set. ALERT stays at 1: the alert remains on after the detector's pulse ends (A3).*
+
+![Figure 8.27: alert_latch test, reset after set](images/test-alert-latch-reset-after-set.png)
+*Figure 8.27: R = 1 (T returned to 0). Reset: ALERT = 0, ALERT_N = 1.*
+
+![Figure 8.28: alert_latch test, forbidden input](images/test-alert-latch-forbidden.png)
+*Figure 8.28: S = R = 1. Both outputs are 0, so ALERT_N is not the complement of ALERT.*
+
+![Figure 8.29: alert_latch test, release S first](images/test-alert-latch-forbidden-release.png)
+*Figure 8.29: S released to 0 while R stays 1. The latch settles in the reset state (ALERT = 0, ALERT_N = 1), as it does in the complete circuit when T returns to 0.*
+
 ## 8.3 System tests (complete circuit)
 
 | Test | Action | Expected | Actual | Result |
@@ -1071,6 +1100,8 @@ The limit detector was tested on its own by setting all four combinations of its
 | 5 | 2026-12-08 | seg_c, seg_d and seg_f stayed 0 at input 0000 | Those OR gates had fewer inputs than wires, so some wires ended on the gate body and connected to nothing | Number Of Inputs set to 3, 5 and 4 |
 | 6 | 2026-12-08 | The display showed the wrong segments | The 7-segment display's pins are ordered g, f, a, b (top) and e, d, c, dp (bottom), not a–g | Display rewired pin by pin |
 | 7 | 2026-12-08 | Found by inspecting the saved `.circ` file: AND gate 9 (BC'D) computed B·D, so digit 7 would light segment d | Number Of Inputs left at the default 2, and the C' wire had a gap before the gate | Gate 9 set to 3 inputs and the C' wire redrawn as one continuous wire to the middle input (checked in the saved file). Tests D5 and D7 pass (Figures 8.5 and 8.4) |
+| 8 | 2026-12-08 | In `alert_latch`, S was first wired to the NOR gate whose output is ALERT | S and R had been placed on the wrong gates; with this wiring S = 1 would have cleared the alert instead of setting it | Wire removed; R connected to the ALERT gate and S to the ALERT_N gate, as in ALERT = (R + ALERT_N)', ALERT_N = (S + ALERT)' |
+| 9 | 2026-12-08 | Every wire in `alert_latch` turned red (E) as soon as the feedback loop was complete | With S = R = 0 the latch had never been set or reset, so each NOR kept changing the other's input and the simulator reported an oscillation | Not a wiring fault: poking R = 1 once resets the latch and it is stable from then on. In `main` this cannot happen, because T = 0 at start-up gives R = 1 (A8) |
 
 ---
 # Limitation and Improvement
