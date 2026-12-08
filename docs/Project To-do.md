@@ -6,7 +6,7 @@
 - [x] [Truth & State Tables](Group_11_project_report.md)
 - [x] [Simplification](Group_11_project_report.md)
 - [x] [Logic Diagrams](Group_11_project_report.md) (text done; figure images still to export)
-- [ ] [Simulation & Testing](Group_11_project_report.md) (tables written; decoder_units digits 0, 2, 4, 5, 7, 9 and decoder_tens 0, 1, 2 passed; other results pending)
+- [ ] [Simulation & Testing](Group_11_project_report.md) (tables written; decoder_units digits 0, 2, 4, 5, 7, 9, decoder_tens 0, 1, 2, units_counter UC1–UC4 and tens_counter TC1, TC2, TC4 passed; other results pending)
 - [ ] [Limitations & Improvements](Group_11_project_report.md)
 - [ ] [Member Contributions](Group_11_project_report.md)
 - [ ] [References](Group_11_project_report.md)
@@ -19,8 +19,9 @@
   - [ ] Test digits 1–9 on the display in `main`: **0, 2, 4, 5, 7, 9 passed** (screenshots in docs/images); still to do: 1, 3, 6, 8
   - [ ] Run the test vector `logisim/tests/decoder_units_test.txt`
 - [x] `decoder_tens`: built and tested; 0, 1, 2 all pass (evidence: images/test-decoder-tens-0/1/2.png)
-- [ ] `units_counter`: built; test 0 → 9 → 0 and carry
-- [ ] `tens_counter`: built; test 00 → 01 → 10
+- [x] `units_counter`: built and tested; counting 1 … 9, carry at 9, 9 → 0 rollover, hold (EN = 0) and clear (CLR = 1) all pass (evidence: images/test-units-counter-*.png)
+  - [ ] Reconcile the carry gate with the report (circuit: own AND3 for C; report: shared Q3·Q0)
+- [ ] `tens_counter`: built; 0 → 1 → 2 counting and clear (CLR = 1) **passed**; still to test: hold (at 2, set `tcar` = 0, then clock; display must stay 2)
 - [ ] `detector`: build and test
 - [ ] `alert_latch`: build and test
 - [ ] `control`: build and test

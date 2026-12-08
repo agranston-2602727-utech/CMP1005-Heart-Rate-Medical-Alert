@@ -958,8 +958,14 @@ Each subcircuit is tested on its own before it is connected in `main`, and the c
 | DT0 | `decoder_tens` | U1U0 = 00 | Display shows 0 (a–f on, g off) | Display shows 0; a–f = 1, g = 0 | **Pass** | Figure 8.7 |
 | DT1 | `decoder_tens` | U1U0 = 01 | Display shows 1 (b, c only) | Display shows 1; b = c = 1, others 0 | **Pass** | Figure 8.8 |
 | DT2 | `decoder_tens` | U1U0 = 10 | Display shows 2 (a, b, d, e, g) | Display shows 2; c = f = 0 | **Pass** | Figure 8.9 |
-| UC | `units_counter` | EN = 1, clock 10 times | 0000 → … → 1001 → 0000; C = 1 only at 1001 | | Built, not yet tested | |
-| TC | `tens_counter` | C = 1, clock twice | 00 → 01 → 10 | | Built, not yet tested | |
+| UC1 | `units_counter` | EN = 1, CLR = 0, clock 1 to 9 times | Counts 0001 … 1001; C = 1 only at 1001 | Display 1 after the first pulse; display 9 with Q3Q2Q1Q0 = 1001 and the carry LED on | **Pass** | Figures 8.10, 8.11 |
+| UC2 | `units_counter` | one more pulse at 9 | Rolls over 1001 → 0000; C = 0 | Display 0, Q3Q2Q1Q0 = 0000 and the carry LED off, with EN = 1 and CLR = 0 (so the count can only have reached 0 by rolling over) | **Pass** | Figure 8.12 |
+| UC3 | `units_counter` | at 5, set EN = 0, then clock | Count holds | Display stayed at 5 (Q3Q2Q1Q0 = 0101) after clock pulses with EN = 0 | **Pass** | Figures 8.14, 8.15 |
+| UC4 | `units_counter` | CLR = 1 | Count clears to 0000 at once, without a clock edge | With EN = 0 (so the counter cannot count), CLR = 1 took the count from 5 to 0; it stayed at 0 after CLR returned to 0 | **Pass** | Figure 8.13 |
+| TC1 | `tens_counter` | C = 1, CLR = 0, one clock pulse from 0 | 00 → 01; display 1 | U1U0 = 01, display 1 | **Pass** | Figure 8.16 |
+| TC2 | `tens_counter` | C = 1, one more pulse | 01 → 10; display 2 | U1U0 = 10, display 2 | **Pass** | Figure 8.17 |
+| TC3 | `tens_counter` | at 2, set C = 0, then clock | Count holds at 2 | | Pending | |
+| TC4 | `tens_counter` | CLR = 1 | Clears to 00 at once, without a clock edge | With C = 0 and CLR = 1, U1U0 = 00 and the display shows 0 | **Pass** | Figure 8.18 |
 | DET | `detector` | U1, Q0 | DET = 1 only when U1 = Q0 = 1 | | Not yet built | |
 | SR | `alert_latch` | S, R sequences | Set, hold, reset as table 5.8 | | Not yet built | |
 | CTL | `control` | T, ALERT_N | CLR = R = T'; EN = ALERT_N | | Not yet built | |
@@ -992,6 +998,37 @@ The tens decoder was tested the same way, with two temporary input pins driving 
 
 ![Figure 8.9: decoder_tens test, input 10](images/test-decoder-tens-2.png)
 *Figure 8.9: `decoder_tens` with U1U0 = 10. The display shows 2: segments a, b, d, e and g lit. Segment b is lit in all three tests, confirming that tying it to a constant 1 (Section 6.7) is correct.*
+
+The units counter was tested in `main` by driving its CLK, EN and CLR inputs from three test pins (`tclk`, `ten`, `tclr`) and connecting its outputs Q3–Q0 straight into the already-tested `decoder_units`, so the display shows the count. The carry output C drives an LED. Each count needs one full clock pulse (0 → 1 → 0), because the flip-flops change only on the rising edge.
+
+![Figure 8.10: units_counter after one clock pulse](images/test-units-counter-count1.png)
+*Figure 8.10: `units_counter` after the first clock pulse (EN = 1, CLR = 0). Q3Q2Q1Q0 = 0001 and the display shows 1; the carry LED is off.*
+
+![Figure 8.11: units_counter at 9 with carry](images/test-units-counter-count9-carry.png)
+*Figure 8.11: `units_counter` after nine clock pulses. Q3Q2Q1Q0 = 1001, the display shows 9 and the carry LED is on, because C = EN·Q3·Q0 = 1 only at 9.*
+
+![Figure 8.12: units_counter rollover from 9 to 0](images/test-units-counter-rollover.png)
+*Figure 8.12: one more clock pulse after 9. Q3Q2Q1Q0 = 0000, the display shows 0 and the carry LED is off. EN = 1 and CLR = 0, so the counter has rolled over 9 → 0 instead of going on to 10 (1010). This is the mod-10 behaviour from the state table (Section 5.4).*
+
+![Figure 8.13: units_counter after a clear](images/test-units-counter-clear.png)
+*Figure 8.13: the display showed 5 with EN = 0, so clock pulses could not change the count. CLR was set to 1 and the display went to 0 straight away, because CLR drives the flip-flops' asynchronous reset. The screenshot was taken after CLR was set back to 0; with EN = 0 the count stays at 0.*
+
+![Figure 8.14: units_counter at 5 before the hold test](images/test-units-counter-hold-before.png)
+*Figure 8.14: hold test, before. EN = 1, CLR = 0, and the counter has been clocked to 5 (Q3Q2Q1Q0 = 0101).*
+
+![Figure 8.15: units_counter holding at 5 with EN = 0](images/test-units-counter-hold-after.png)
+*Figure 8.15: hold test, after. EN = 0 (its wire is dark) and the clock has been pulsed, but the count is still 5. With EN = 0 every T input is 0 (T0 = EN, and T1–T3 each include EN), so no flip-flop toggles. This is the mechanism that freezes the count at 21 in the full system (A4).*
+
+The tens counter was tested the same way: three test pins (`tclk2`, `tcar`, `tclr2`) drive its CLK, C and CLR inputs, and its outputs U1 and U0 feed the already-tested `decoder_tens`, so the tens display shows the count. In the full system, C comes from the units counter's carry, so the tens digit only advances on the pulse where the units digit rolls over from 9 to 0.
+
+![Figure 8.16: tens_counter after one pulse with C = 1](images/test-tens-counter-count1.png)
+*Figure 8.16: `tens_counter` after one clock pulse with C = 1 and CLR = 0. U1U0 = 01 and the tens display shows 1.*
+
+![Figure 8.17: tens_counter after two pulses with C = 1](images/test-tens-counter-count2.png)
+*Figure 8.17: after a second pulse with C = 1, U1U0 = 10 and the display shows 2. TU1 = C·U0 = 1 on this pulse, so U1 toggles while U0 toggles back to 0 (Section 6.3).*
+
+![Figure 8.18: tens_counter clear](images/test-tens-counter-clear.png)
+*Figure 8.18: CLR = 1 (its wire is bright) with C = 0. U1U0 = 00 and the display shows 0: the asynchronous clear has reset both flip-flops without a clock pulse.*
 
 ## 8.3 System tests (complete circuit)
 
