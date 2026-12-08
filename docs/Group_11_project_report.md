@@ -960,7 +960,10 @@ Each subcircuit is tested on its own before it is connected in `main`, and the c
 | DT2 | `decoder_tens` | U1U0 = 10 | Display shows 2 (a, b, d, e, g) | Display shows 2; c = f = 0 | **Pass** | Figure 8.9 |
 | UC | `units_counter` | EN = 1, clock 10 times | 0000 → … → 1001 → 0000; C = 1 only at 1001 | | Built, not yet tested | |
 | TC | `tens_counter` | C = 1, clock twice | 00 → 01 → 10 | | Built, not yet tested | |
-| DET | `detector` | U1, Q0 | DET = 1 only when U1 = Q0 = 1 | | Not yet built | |
+| DET-00 | `detector` | U1 = 0, Q0 = 0 (counts 0–19) | DET = 0 | DET = 0 | **Pass** | Figure 8.10 |
+| DET-01 | `detector` | U1 = 0, Q0 = 1 (counts 0–19) | DET = 0 | DET = 0 | **Pass** | Figure 8.11 |
+| DET-10 | `detector` | U1 = 1, Q0 = 0 (count 20) | DET = 0 | DET = 0 | **Pass** | Figure 8.12 |
+| DET-11 | `detector` | U1 = 1, Q0 = 1 (count 21) | DET = 1 | DET = 1 | **Pass** | Figure 8.13 |
 | SR | `alert_latch` | S, R sequences | Set, hold, reset as table 5.8 | | Not yet built | |
 | CTL | `control` | T, ALERT_N | CLR = R = T'; EN = ALERT_N | | Not yet built | |
 
@@ -992,6 +995,20 @@ The tens decoder was tested the same way, with two temporary input pins driving 
 
 ![Figure 8.9: decoder_tens test, input 10](images/test-decoder-tens-2.png)
 *Figure 8.9: `decoder_tens` with U1U0 = 10. The display shows 2: segments a, b, d, e and g lit. Segment b is lit in all three tests, confirming that tying it to a constant 1 (Section 6.7) is correct.*
+
+The limit detector was tested on its own by setting all four combinations of its inputs U1 and Q0 with the Poke tool and comparing DET with table 5.7. DET is 1 only for U1 = Q0 = 1, which is the count 21. In particular, the count 20 (U1 = 1, Q0 = 0) does not raise the alert, as required by A1.
+
+![Figure 8.10: detector test, U1 = 0, Q0 = 0](images/test-detector-00.png)
+*Figure 8.10: `detector` with U1 = 0 and Q0 = 0. DET = 0.*
+
+![Figure 8.11: detector test, U1 = 0, Q0 = 1](images/test-detector-01.png)
+*Figure 8.11: `detector` with U1 = 0 and Q0 = 1. DET = 0: an odd count below 20 does not trigger the detector.*
+
+![Figure 8.12: detector test, U1 = 1, Q0 = 0](images/test-detector-10.png)
+*Figure 8.12: `detector` with U1 = 1 and Q0 = 0 (count 20). DET = 0, so no alert is raised at exactly 20 seconds (A1).*
+
+![Figure 8.13: detector test, U1 = 1, Q0 = 1](images/test-detector-11.png)
+*Figure 8.13: `detector` with U1 = 1 and Q0 = 1 (count 21). DET = 1, which sets the alert latch.*
 
 ## 8.3 System tests (complete circuit)
 

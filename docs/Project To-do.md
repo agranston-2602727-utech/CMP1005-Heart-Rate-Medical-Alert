@@ -6,7 +6,7 @@
 - [x] [Truth & State Tables](Group_11_project_report.md)
 - [x] [Simplification](Group_11_project_report.md)
 - [x] [Logic Diagrams](Group_11_project_report.md) (text done; figure images still to export)
-- [ ] [Simulation & Testing](Group_11_project_report.md) (tables written; decoder_units digits 0, 2, 4, 5, 7, 9 and decoder_tens 0, 1, 2 passed; other results pending)
+- [ ] [Simulation & Testing](Group_11_project_report.md) (tables written; decoder_units digits 0, 2, 4, 5, 7, 9, decoder_tens 0, 1, 2 and detector (all 4 cases) passed; other results pending)
 - [ ] [Limitations & Improvements](Group_11_project_report.md)
 - [ ] [Member Contributions](Group_11_project_report.md)
 - [ ] [References](Group_11_project_report.md)
@@ -21,7 +21,7 @@
 - [x] `decoder_tens`: built and tested; 0, 1, 2 all pass (evidence: images/test-decoder-tens-0/1/2.png)
 - [ ] `units_counter`: built; test 0 → 9 → 0 and carry
 - [ ] `tens_counter`: built; test 00 → 01 → 10
-- [ ] `detector`: build and test
+- [x] `detector`: built and tested; DET-00, DET-01, DET-10, DET-11 all pass (evidence: images/test-detector-00/01/10/11.png)
 - [ ] `alert_latch`: build and test
 - [ ] `control`: build and test
 - [ ] `main`: wire the full system (remove temporary pins `ta`–`td`), run T1–T8, capture a timing diagram
