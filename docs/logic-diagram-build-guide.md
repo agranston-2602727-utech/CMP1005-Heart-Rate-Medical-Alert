@@ -8,12 +8,13 @@ How to build every logic diagram for the Heart-Rate Medical Alert in Logisim-evo
 >
 > | Subcircuit | Status |
 > |---|---|
-> | `decoder_units` | Built with tunnels. Digit 0 verified on a display in `main`. AND gate 9 fixed (3 inputs, C' wire continuous). **Next:** test digits 1–9, especially 5 and 7. |
+> | `decoder_units` | Built with tunnels. AND gate 9 fixed (3 inputs, C' wire continuous). Digits 0, 2, 4, 5, 7, 9 verified on a display in `main`. **Next:** test digits 1, 3, 6, 8. |
 > | `decoder_tens` | Built and **tested**: 0, 1, 2 all pass on a display in `main` (outputs labelled `a`–`g`). |
 > | `units_counter` | Built with tunnels (FF0–FF3; inputs in the order CLK, EN, CLR) and **tested**: count, carry at 9, rollover, hold and clear all pass. |
 > | `tens_counter` | Built with tunnels (FFU0, FFU1; inputs in the order CLK, C, CLR). Counting 0 → 1 → 2 and clear tested; hold (C = 0) still to test. |
 > | `detector` | Built and **tested** (8 Dec): 1 AND2, inputs `Q0`, `U1`, output `DET` (Facing West). All four input combinations pass (DET = 1 only at U1 = Q0 = 1); evidence `images/test-detector-00/01/10/11.png`. |
-> | `alert_latch`, `control` | Not yet built (see `docs/detector-alert-latch-control-guide.md`). |
+> | `alert_latch` | Built and **tested** (8 Dec): 2 NOR2, inputs `S`, `R`, outputs `ALERT`, `ALERT_N` (Facing West); R feeds the top NOR (output ALERT), S the bottom NOR (output ALERT_N). Reset, hold, set, hold-after-set, reset-after-set and S = R = 1 all pass; evidence `images/test-alert-latch-*.png`. Wires show red (E) after opening until R = 1 is poked once. |
+> | `control` | Not yet built (see `docs/detector-alert-latch-control-guide.md`). |
 > | `main` | Counter test harness (the old decoder test pins `ta`–`td` are gone). Units: pins `tclk`, `ten`, `tclr` → `units_counter` → `decoder_units` → units display, with the carry C on an LED. Tens: pins `tclk2`, `tcar`, `tclr2` → `tens_counter` → `decoder_tens` → tens display. **Next:** replace the test pins with the real clock, `control`, `detector` and `alert_latch` for the full system. |
 >
 > The input order on the counter boxes follows where you placed the pins, so it differs slightly from the reference sketch of `main`. That's fine: wire `main` by the pin **names** shown when you hover.
