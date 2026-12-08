@@ -949,11 +949,11 @@ Each subcircuit is tested on its own before it is connected in `main`, and the c
 | Test | Subcircuit | Input | Expected | Actual | Result | Evidence |
 |---|---|---|---|---|---|---|
 | D0 | `decoder_units` | ABCD = 0000 | Display shows 0 (a–f on, g off) | Display shows 0; seg_a–seg_f = 1, seg_g = 0 | **Pass** | Figure 8.1 |
-| D2 | `decoder_units` | 0010 | Display shows 2 | | Pending | |
-| D4 | `decoder_units` | 0100 | Display shows 4 | | Pending | |
-| D5 | `decoder_units` | 0101 | Display shows 5 (segment d on, driven only by BC'D) | | Pending | |
-| D7 | `decoder_units` | 0111 | Display shows 7 (a, b, c only; d off) | | Pending | |
-| D9 | `decoder_units` | 1001 | Display shows 9 | | Pending | |
+| D2 | `decoder_units` | 0010 | Display shows 2 (a, b, d, e, g) | Display shows 2 | **Pass** | Figure 8.2 |
+| D4 | `decoder_units` | 0100 | Display shows 4 (b, c, f, g) | Display shows 4 | **Pass** | Figure 8.3 |
+| D5 | `decoder_units` | 0101 | Display shows 5 (segment d on, driven only by BC'D) | Display shows 5; segment d on, so AND gate 9 now works | **Pass** | Figure 8.5 |
+| D7 | `decoder_units` | 0111 | Display shows 7 (a, b, c only; d off) | Display shows 7; segment d off, so AND gate 9 no longer fires when C = 1 | **Pass** | Figure 8.4 |
+| D9 | `decoder_units` | 1001 | Display shows 9 (all segments except e) | Display shows 9 | **Pass** | Figure 8.6 |
 | D1, D3, D6, D8 | `decoder_units` | remaining digits | Display shows 1, 3, 6, 8 | | Pending | |
 | DT | `decoder_tens` | U1U0 = 00, 01, 10 | Display shows 0, 1, 2 | | Built, not yet tested | |
 | UC | `units_counter` | EN = 1, clock 10 times | 0000 → … → 1001 → 0000; C = 1 only at 1001 | | Built, not yet tested | |
@@ -964,6 +964,21 @@ Each subcircuit is tested on its own before it is connected in `main`, and the c
 
 ![Figure 8.1: decoder_units test, input 0000](images/test-decoder-units-digit0.png)
 *Figure 8.1: `decoder_units` tested in `main` with inputs ta–td = 0000. The display shows 0: segments a–f lit, g off.*
+
+![Figure 8.2: decoder_units test, input 0010](images/test-decoder-units-digit2.png)
+*Figure 8.2: inputs ta–td = 0010. The display shows 2: segments a, b, d, e and g lit.*
+
+![Figure 8.3: decoder_units test, input 0100](images/test-decoder-units-digit4.png)
+*Figure 8.3: inputs ta–td = 0100. The display shows 4: segments b, c, f and g lit.*
+
+![Figure 8.4: decoder_units test, input 0111](images/test-decoder-units-digit7.png)
+*Figure 8.4: inputs ta–td = 0111. The display shows 7: only segments a, b and c lit. Segment d is off, confirming the fix to AND gate 9 (Section 8.4, item 7).*
+
+![Figure 8.5: decoder_units test, input 0101](images/test-decoder-units-digit5.png)
+*Figure 8.5: inputs ta–td = 0101. The display shows 5: segments a, c, d, f and g lit. Segment d is driven only by the term BC'D for this input, so this proves AND gate 9 works.*
+
+![Figure 8.6: decoder_units test, input 1001](images/test-decoder-units-digit9.png)
+*Figure 8.6: inputs ta–td = 1001. The display shows 9: all segments lit except e.*
 
 ## 8.3 System tests (complete circuit)
 
@@ -988,7 +1003,7 @@ Each subcircuit is tested on its own before it is connected in `main`, and the c
 | 4 | 2026-12-08 | Project → Analyze Circuit showed "-" for every output; the test vector read `U` for every output; the decoder's outputs were blue in `main` | The `seg_` output pins faced East, so their connection point was on the side away from the wires and they never received a value | Output pins set to Facing = West |
 | 5 | 2026-12-08 | seg_c, seg_d and seg_f stayed 0 at input 0000 | Those OR gates had fewer inputs than wires, so some wires ended on the gate body and connected to nothing | Number Of Inputs set to 3, 5 and 4 |
 | 6 | 2026-12-08 | The display showed the wrong segments | The 7-segment display's pins are ordered g, f, a, b (top) and e, d, c, dp (bottom), not a–g | Display rewired pin by pin |
-| 7 | 2026-12-08 | Found by inspecting the saved `.circ` file: AND gate 9 (BC'D) computed B·D, so digit 7 would light segment d | Number Of Inputs left at the default 2, and the C' wire had a gap before the gate | Gate 9 set to 3 inputs and the C' wire redrawn as one continuous wire to the middle input (checked in the saved file). Confirm with tests D5 and D7 |
+| 7 | 2026-12-08 | Found by inspecting the saved `.circ` file: AND gate 9 (BC'D) computed B·D, so digit 7 would light segment d | Number Of Inputs left at the default 2, and the C' wire had a gap before the gate | Gate 9 set to 3 inputs and the C' wire redrawn as one continuous wire to the middle input (checked in the saved file). Tests D5 and D7 pass (Figures 8.5 and 8.4) |
 
 ---
 # Limitation and Improvement
