@@ -951,9 +951,10 @@ Each subcircuit is tested on its own before it is connected in `main`, and the c
 | D0 | `decoder_units` | ABCD = 0000 | Display shows 0 (a–f on, g off) | Display shows 0; seg_a–seg_f = 1, seg_g = 0 | **Pass** | Figure 8.1 |
 | D2 | `decoder_units` | 0010 | Display shows 2 | | Pending | |
 | D4 | `decoder_units` | 0100 | Display shows 4 | | Pending | |
-| D7 | `decoder_units` | 0111 | Display shows 7 (a, b, c only) | | Pending (see 8.4, item 7) | |
+| D5 | `decoder_units` | 0101 | Display shows 5 (segment d on, driven only by BC'D) | | Pending | |
+| D7 | `decoder_units` | 0111 | Display shows 7 (a, b, c only; d off) | | Pending | |
 | D9 | `decoder_units` | 1001 | Display shows 9 | | Pending | |
-| D1, D3, D5, D6, D8 | `decoder_units` | remaining digits | Display shows 1, 3, 5, 6, 8 | | Pending | |
+| D1, D3, D6, D8 | `decoder_units` | remaining digits | Display shows 1, 3, 6, 8 | | Pending | |
 | DT | `decoder_tens` | U1U0 = 00, 01, 10 | Display shows 0, 1, 2 | | Built, not yet tested | |
 | UC | `units_counter` | EN = 1, clock 10 times | 0000 → … → 1001 → 0000; C = 1 only at 1001 | | Built, not yet tested | |
 | TC | `tens_counter` | C = 1, clock twice | 00 → 01 → 10 | | Built, not yet tested | |
@@ -987,7 +988,7 @@ Each subcircuit is tested on its own before it is connected in `main`, and the c
 | 4 | 2026-12-08 | Project → Analyze Circuit showed "-" for every output; the test vector read `U` for every output; the decoder's outputs were blue in `main` | The `seg_` output pins faced East, so their connection point was on the side away from the wires and they never received a value | Output pins set to Facing = West |
 | 5 | 2026-12-08 | seg_c, seg_d and seg_f stayed 0 at input 0000 | Those OR gates had fewer inputs than wires, so some wires ended on the gate body and connected to nothing | Number Of Inputs set to 3, 5 and 4 |
 | 6 | 2026-12-08 | The display showed the wrong segments | The 7-segment display's pins are ordered g, f, a, b (top) and e, d, c, dp (bottom), not a–g | Display rewired pin by pin |
-| 7 | 2026-12-08 | **Open.** Found by inspecting the saved `.circ` file: AND gate 9 (BC'D) still has the default 2 inputs, so its middle wire (C') is not connected and it computes B·D | Number Of Inputs left at the default | Set gate 9 to 3 inputs and check that its three wires reach the three input points; then test digit 7 (D7), which would otherwise light segment d |
+| 7 | 2026-12-08 | Found by inspecting the saved `.circ` file: AND gate 9 (BC'D) computed B·D, so digit 7 would light segment d | Number Of Inputs left at the default 2, and the C' wire had a gap before the gate | Gate 9 set to 3 inputs and the C' wire redrawn as one continuous wire to the middle input (checked in the saved file). Confirm with tests D5 and D7 |
 
 ---
 # Limitation and Improvement

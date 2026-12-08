@@ -374,7 +374,9 @@
     <comp lib="1" loc="(460,390)" name="NOT Gate"/>
     <comp lib="1" loc="(460,450)" name="NOT Gate"/>
     <comp lib="1" loc="(840,1060)" name="AND Gate"/>
-    <comp lib="1" loc="(840,1140)" name="AND Gate"/>
+    <comp lib="1" loc="(840,1140)" name="AND Gate">
+      <a name="inputs" val="3"/>
+    </comp>
     <comp lib="1" loc="(840,500)" name="AND Gate"/>
     <comp lib="1" loc="(840,580)" name="AND Gate"/>
     <comp lib="1" loc="(840,660)" name="AND Gate"/>
@@ -403,37 +405,37 @@
     <comp lib="9" loc="(620,1670)" name="Text">
       <a name="text" val="D'"/>
     </comp>
-    <comp lib="9" loc="(760,1065)" name="Text">
+    <comp lib="9" loc="(809,1065)" name="Text">
       <a name="font" val="SansSerif bold 20"/>
       <a name="text" val="8"/>
     </comp>
-    <comp lib="9" loc="(760,505)" name="Text">
+    <comp lib="9" loc="(809,507)" name="Text">
       <a name="font" val="SansSerif bold 20"/>
       <a name="text" val="1"/>
     </comp>
-    <comp lib="9" loc="(760,585)" name="Text">
+    <comp lib="9" loc="(809,587)" name="Text">
       <a name="font" val="SansSerif bold 20"/>
       <a name="text" val="2"/>
     </comp>
-    <comp lib="9" loc="(760,985)" name="Text">
+    <comp lib="9" loc="(809,985)" name="Text">
       <a name="text" val="7"/>
     </comp>
-    <comp lib="9" loc="(765,1145)" name="Text">
+    <comp lib="9" loc="(813,1148)" name="Text">
       <a name="font" val="SansSerif bold 20"/>
       <a name="text" val="9"/>
     </comp>
-    <comp lib="9" loc="(765,665)" name="Text">
+    <comp lib="9" loc="(814,667)" name="Text">
       <a name="font" val="SansSerif bold 20"/>
       <a name="text" val="3"/>
     </comp>
-    <comp lib="9" loc="(765,745)" name="Text">
+    <comp lib="9" loc="(814,746)" name="Text">
       <a name="text" val="4"/>
     </comp>
-    <comp lib="9" loc="(765,825)" name="Text">
+    <comp lib="9" loc="(814,825)" name="Text">
       <a name="font" val="SansSerif bold 20"/>
       <a name="text" val="5"/>
     </comp>
-    <comp lib="9" loc="(765,905)" name="Text">
+    <comp lib="9" loc="(814,905)" name="Text">
       <a name="font" val="SansSerif bold 20"/>
       <a name="text" val="6"/>
     </comp>
@@ -566,7 +568,7 @@
     <wire from="(570,1000)" to="(570,1140)"/>
     <wire from="(570,1000)" to="(790,1000)"/>
     <wire from="(570,1140)" to="(570,1560)"/>
-    <wire from="(570,1140)" to="(750,1140)"/>
+    <wire from="(570,1140)" to="(790,1140)"/>
     <wire from="(570,1560)" to="(570,1630)"/>
     <wire from="(570,1560)" to="(950,1560)"/>
     <wire from="(570,390)" to="(570,640)"/>
@@ -581,7 +583,6 @@
     <wire from="(620,680)" to="(790,680)"/>
     <wire from="(620,920)" to="(620,1080)"/>
     <wire from="(620,920)" to="(790,920)"/>
-    <wire from="(780,1140)" to="(790,1140)"/>
     <wire from="(790,640)" to="(790,650)"/>
     <wire from="(840,1060)" to="(960,1060)"/>
     <wire from="(840,1140)" to="(960,1140)"/>

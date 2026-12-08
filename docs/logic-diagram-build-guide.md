@@ -8,7 +8,7 @@ How to build every logic diagram for the Heart-Rate Medical Alert in Logisim-evo
 >
 > | Subcircuit | Status |
 > |---|---|
-> | `decoder_units` | Built with tunnels. Digit 0 verified on a display in `main`. **To fix:** AND gate 9 (BC'D) still has 2 inputs, so set it to 3 (step 5.1.7). Then test digits 1–9. |
+> | `decoder_units` | Built with tunnels. Digit 0 verified on a display in `main`. AND gate 9 fixed (3 inputs, C' wire continuous). **Next:** test digits 1–9, especially 5 and 7. |
 > | `decoder_tens` | Built (outputs labelled `a`–`g`, which is fine here). Not yet tested. |
 > | `units_counter` | Built with tunnels (FF0–FF3; inputs in the order CLK, EN, CLR). Not yet tested. |
 > | `tens_counter` | Built with tunnels (FFU0, FFU1; inputs in the order CLK, C, CLR). Not yet tested. |
@@ -179,6 +179,12 @@ Combinational parts come first because they are easy to test on their own (proje
 
 7. Gates → AND Gate, **Number Of Inputs = 3**: place 1, inputs B, C', D → **BC'D**.
    - Gates default to **2 inputs**. If you place this gate first and change it later, click it and check **Number Of Inputs = 3** in Properties: with only 2, the middle wire (C') lands on the gate body, connects to nothing, and the gate computes B·D, so digit 7 wrongly lights segment d.
+   - **Fixing gate 9 in the current circuit (commit 55cd5bc):** the gate is at 2 inputs **and** the C' wire has a gap: the tap from the C' rail stops a few grid dots before the gate, and a separate short stub sits at the gate.
+     1. Open `decoder_units`, zoom to ×2 or ×3 on gate 9 (the bottom AND gate, output to the `T_BCnD` tunnel).
+     2. With the Select tool, click gate 9 → Properties → **Number Of Inputs = 3**. A middle input point appears; the top (B) and bottom (D) wires should still meet the top and bottom points.
+     3. Click the short stub next to the gate and press **Delete**.
+     4. With the Wiring tool, drag from the end of the C' wire (where it stops) to the gate's **middle** input point, so it's one continuous wire from the C' rail, with its dot on the C' rail only.
+     5. **Test in `main`:** ta–td = **0101** must show **5**, with the bottom segment (d) **on**, because d is driven only by BC'D for digit 5. Then **0111** must show **7**, with segment d **off**. Save (Ctrl+S).
 8. **OR gates (one per segment), using tunnels (recommended):** long rails crossing the OR rows easily merge or short (red wires). Tunnels avoid this, because a tunnel only connects to tunnels with exactly the same label. Names: `L_` = literal, `T_` = product term, `n` = "not" (labels can't contain `'`).
    - **Literal tunnels:** tap each of the **A, B, C, D, B', C'** rails once with a short wire (dot on the rail) ending in a tunnel: `L_A`, `L_B`, `L_C`, `L_D`, `L_Bn`, `L_Cn`.
    - **Term tunnels:** end each AND output wire in a tunnel: gate 1 `T_BD`, 2 `T_BnDn`, 3 `T_CnDn`, 4 `T_CD`, 5 `T_BnC`, 6 `T_CDn`, 7 `T_BCn`, 8 `T_BDn`, 9 `T_BCnD`.

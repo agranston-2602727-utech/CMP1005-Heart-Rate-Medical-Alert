@@ -15,7 +15,7 @@
 
 # Logisim build ([guide](logic-diagram-build-guide.md))
 - [ ] `decoder_units`: built; digit 0 verified ([evidence](images/test-decoder-units-digit0.png))
-  - [ ] Set AND gate 9 (BC'D) to 3 inputs
+  - [x] Set AND gate 9 (BC'D) to 3 inputs and close the C' wire gap (checked in the saved file, 8 Dec)
   - [ ] Test digits 1–9 on the display in `main` (screenshots for 2, 4, 7, 9 at least)
   - [ ] Run the test vector `logisim/tests/decoder_units_test.txt`
 - [ ] `decoder_tens`: built; test 0, 1, 2
