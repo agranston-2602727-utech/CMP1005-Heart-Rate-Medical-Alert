@@ -6,7 +6,7 @@
 - [x] [Truth & State Tables](Group_11_project_report.md)
 - [x] [Simplification](Group_11_project_report.md)
 - [x] [Logic Diagrams](Group_11_project_report.md) (text done; figure images still to export)
-- [ ] [Simulation & Testing](Group_11_project_report.md) (tables written; decoder digits 0, 2, 4, 5, 7, 9 passed; other results pending)
+- [ ] [Simulation & Testing](Group_11_project_report.md) (tables written; decoder_units digits 0, 2, 4, 5, 7, 9 and decoder_tens 0, 1, 2 passed; other results pending)
 - [ ] [Limitations & Improvements](Group_11_project_report.md)
 - [ ] [Member Contributions](Group_11_project_report.md)
 - [ ] [References](Group_11_project_report.md)
@@ -18,7 +18,7 @@
   - [x] Set AND gate 9 (BC'D) to 3 inputs and close the C' wire gap (checked in the saved file, 8 Dec)
   - [ ] Test digits 1–9 on the display in `main`: **0, 2, 4, 5, 7, 9 passed** (screenshots in docs/images); still to do: 1, 3, 6, 8
   - [ ] Run the test vector `logisim/tests/decoder_units_test.txt`
-- [ ] `decoder_tens`: built; test 0, 1, 2
+- [x] `decoder_tens`: built and tested; 0, 1, 2 all pass (evidence: images/test-decoder-tens-0/1/2.png)
 - [ ] `units_counter`: built; test 0 → 9 → 0 and carry
 - [ ] `tens_counter`: built; test 00 → 01 → 10
 - [ ] `detector`: build and test

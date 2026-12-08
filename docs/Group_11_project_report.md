@@ -955,7 +955,9 @@ Each subcircuit is tested on its own before it is connected in `main`, and the c
 | D7 | `decoder_units` | 0111 | Display shows 7 (a, b, c only; d off) | Display shows 7; segment d off, so AND gate 9 no longer fires when C = 1 | **Pass** | Figure 8.4 |
 | D9 | `decoder_units` | 1001 | Display shows 9 (all segments except e) | Display shows 9 | **Pass** | Figure 8.6 |
 | D1, D3, D6, D8 | `decoder_units` | remaining digits | Display shows 1, 3, 6, 8 | | Pending | |
-| DT | `decoder_tens` | U1U0 = 00, 01, 10 | Display shows 0, 1, 2 | | Built, not yet tested | |
+| DT0 | `decoder_tens` | U1U0 = 00 | Display shows 0 (a–f on, g off) | Display shows 0; a–f = 1, g = 0 | **Pass** | Figure 8.7 |
+| DT1 | `decoder_tens` | U1U0 = 01 | Display shows 1 (b, c only) | Display shows 1; b = c = 1, others 0 | **Pass** | Figure 8.8 |
+| DT2 | `decoder_tens` | U1U0 = 10 | Display shows 2 (a, b, d, e, g) | Display shows 2; c = f = 0 | **Pass** | Figure 8.9 |
 | UC | `units_counter` | EN = 1, clock 10 times | 0000 → … → 1001 → 0000; C = 1 only at 1001 | | Built, not yet tested | |
 | TC | `tens_counter` | C = 1, clock twice | 00 → 01 → 10 | | Built, not yet tested | |
 | DET | `detector` | U1, Q0 | DET = 1 only when U1 = Q0 = 1 | | Not yet built | |
@@ -979,6 +981,17 @@ Each subcircuit is tested on its own before it is connected in `main`, and the c
 
 ![Figure 8.6: decoder_units test, input 1001](images/test-decoder-units-digit9.png)
 *Figure 8.6: inputs ta–td = 1001. The display shows 9: all segments lit except e.*
+
+The tens decoder was tested the same way, with two temporary input pins driving `decoder_tens` and a second 7-segment display. All three tens-digit values it can ever receive (0, 1, 2) were tested. U1U0 = 11 cannot occur, because the count freezes at 21 (A4).
+
+![Figure 8.7: decoder_tens test, input 00](images/test-decoder-tens-0.png)
+*Figure 8.7: `decoder_tens` with U1U0 = 00. The display shows 0: segments a–f lit, g off.*
+
+![Figure 8.8: decoder_tens test, input 01](images/test-decoder-tens-1.png)
+*Figure 8.8: `decoder_tens` with U1U0 = 01. The display shows 1: only segments b and c lit.*
+
+![Figure 8.9: decoder_tens test, input 10](images/test-decoder-tens-2.png)
+*Figure 8.9: `decoder_tens` with U1U0 = 10. The display shows 2: segments a, b, d, e and g lit. Segment b is lit in all three tests, confirming that tying it to a constant 1 (Section 6.7) is correct.*
 
 ## 8.3 System tests (complete circuit)
 

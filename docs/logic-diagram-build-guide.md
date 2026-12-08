@@ -9,7 +9,7 @@ How to build every logic diagram for the Heart-Rate Medical Alert in Logisim-evo
 > | Subcircuit | Status |
 > |---|---|
 > | `decoder_units` | Built with tunnels. Digit 0 verified on a display in `main`. AND gate 9 fixed (3 inputs, C' wire continuous). **Next:** test digits 1–9, especially 5 and 7. |
-> | `decoder_tens` | Built (outputs labelled `a`–`g`, which is fine here). Not yet tested. |
+> | `decoder_tens` | Built and **tested**: 0, 1, 2 all pass on a display in `main` (outputs labelled `a`–`g`). |
 > | `units_counter` | Built with tunnels (FF0–FF3; inputs in the order CLK, EN, CLR). Not yet tested. |
 > | `tens_counter` | Built with tunnels (FFU0, FFU1; inputs in the order CLK, C, CLR). Not yet tested. |
 > | `detector`, `alert_latch`, `control` | Not yet built. |
