@@ -14,7 +14,7 @@ How to build every logic diagram for the Heart-Rate Medical Alert in Logisim-evo
 > | `tens_counter` | Built with tunnels (FFU0, FFU1; inputs in the order CLK, C, CLR). Counting 0 → 1 → 2 and clear tested; hold (C = 0) still to test. |
 > | `detector` | Built and **tested** (8 Dec): 1 AND2, inputs `Q0`, `U1`, output `DET` (Facing West). All four input combinations pass (DET = 1 only at U1 = Q0 = 1); evidence `images/test-detector-00/01/10/11.png`. |
 > | `alert_latch`, `control` | Not yet built (see `docs/detector-alert-latch-control-guide.md`). |
-> | `main` | Contains only the temporary decoder test (pins `ta`–`td`, `decoder_units`, one display). |
+> | `main` | Counter test harness (the old decoder test pins `ta`–`td` are gone). Units: pins `tclk`, `ten`, `tclr` → `units_counter` → `decoder_units` → units display, with the carry C on an LED. Tens: pins `tclk2`, `tcar`, `tclr2` → `tens_counter` → `decoder_tens` → tens display. **Next:** replace the test pins with the real clock, `control`, `detector` and `alert_latch` for the full system. |
 >
 > The input order on the counter boxes follows where you placed the pins, so it differs slightly from the reference sketch of `main`. That's fine: wire `main` by the pin **names** shown when you hover.
 

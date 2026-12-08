@@ -25,7 +25,7 @@
 - [x] `detector`: built and tested; DET-00, DET-01, DET-10, DET-11 all pass (evidence: images/test-detector-00/01/10/11.png)
 - [ ] `alert_latch`: build and test
 - [ ] `control`: build and test
-- [ ] `main`: wire the full system (remove temporary pins `ta`–`td`), run T1–T8, capture a timing diagram
+- [ ] `main`: wire the full system (replace the counter test pins `tclk`/`ten`/`tclr` and `tclk2`/`tcar`/`tclr2` with the real clock, `control`, `detector` and `alert_latch`), run T1–T8, capture a timing diagram
 - [ ] Export figures 7.1–7.8 to `docs/images/`
 - [ ] Circled K-map screenshots (Window → Combinational Analysis → Minimized) for Section 6
 ---

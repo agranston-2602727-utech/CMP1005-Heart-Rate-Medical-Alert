@@ -942,7 +942,7 @@ Each subcircuit is tested on its own before it is connected in `main`, and the c
 - **Sequential blocks** (counters, latch) are tested by poking the clock and control inputs and checking each state against the state tables in Section 5.
 - **The complete system** runs with the Clock component at 1 tick high and 1 tick low and the tick frequency at 2 Hz, giving a 1 Hz clock (A2).
 
-%% Status as of 2026-12-08: decoder_units is built and digit 0 is verified; the other subcircuits are partly built (see 8.2). Update the Actual/Result columns as each test is run, and add the screenshots to docs/images/. %%
+%% Status as of 2026-12-08: passed so far are decoder_units digits 0, 2, 4, 5, 7, 9; decoder_tens 0, 1, 2; units_counter UC1–UC4; tens_counter TC1, TC2, TC4; and detector (all four cases). Still to do: decoder_units D1, D3, D6, D8; tens_counter TC3 (hold); alert_latch and control (not yet built); and the system tests in 8.3. Update the Actual/Result columns as each test is run, and add the screenshots to docs/images/. %%
 
 ## 8.2 Subcircuit tests
 
