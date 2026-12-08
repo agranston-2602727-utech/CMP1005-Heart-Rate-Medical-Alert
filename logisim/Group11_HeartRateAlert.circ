@@ -1210,6 +1210,61 @@ Test</a>
     <a name="circuit" val="alert_latch"/>
     <a name="circuitnamedboxfixedsize" val="true"/>
     <a name="simulationFrequency" val="1.0"/>
+    <comp lib="0" loc="(210,230)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="S"/>
+    </comp>
+    <comp lib="0" loc="(80,470)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="R"/>
+    </comp>
+    <comp lib="0" loc="(900,200)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="ALERT"/>
+      <a name="type" val="output"/>
+    </comp>
+    <comp lib="0" loc="(900,570)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="ALERT_N"/>
+      <a name="type" val="output"/>
+    </comp>
+    <comp lib="1" loc="(490,250)" name="NOR Gate"/>
+    <comp lib="1" loc="(580,470)" name="NOR Gate"/>
+    <comp lib="9" loc="(1029,368)" name="Text">
+      <a name="text" val="ALERT = (R + ALERT_N)', ALERT_N = (S + ALERT)'"/>
+    </comp>
+    <comp lib="9" loc="(1106,125)" name="Text">
+      <a name="text" val="alert_latch: NOR SR latch (ALERT stays on until T = 0)"/>
+    </comp>
+    <comp lib="9" loc="(1143,308)" name="Text">
+      <a name="text" val="NOR SR latch: S = DET (set), R = T' (reset)."/>
+    </comp>
+    <wire from="(210,230)" to="(330,230)"/>
+    <wire from="(330,230)" to="(330,450)"/>
+    <wire from="(330,450)" to="(520,450)"/>
+    <wire from="(410,360)" to="(410,490)"/>
+    <wire from="(410,360)" to="(540,360)"/>
+    <wire from="(410,490)" to="(520,490)"/>
+    <wire from="(420,150)" to="(420,230)"/>
+    <wire from="(420,230)" to="(430,230)"/>
+    <wire from="(430,270)" to="(430,390)"/>
+    <wire from="(430,390)" to="(680,390)"/>
+    <wire from="(490,250)" to="(540,250)"/>
+    <wire from="(540,250)" to="(540,360)"/>
+    <wire from="(540,250)" to="(840,250)"/>
+    <wire from="(580,470)" to="(680,470)"/>
+    <wire from="(680,390)" to="(680,470)"/>
+    <wire from="(680,470)" to="(870,470)"/>
+    <wire from="(80,470)" to="(90,470)"/>
+    <wire from="(840,200)" to="(840,250)"/>
+    <wire from="(840,200)" to="(900,200)"/>
+    <wire from="(870,470)" to="(870,570)"/>
+    <wire from="(870,570)" to="(900,570)"/>
+    <wire from="(90,150)" to="(420,150)"/>
+    <wire from="(90,150)" to="(90,470)"/>
+    <wire from="(900,570)" to="(910,570)"/>
   </circuit>
   <circuit name="control">
     <a name="appearance" val="logisim_evolution"/>
