@@ -6,7 +6,7 @@
 - [x] [Truth & State Tables](Group_11_project_report.md)
 - [x] [Simplification](Group_11_project_report.md)
 - [x] [Logic Diagrams](Group_11_project_report.md) (text done; figure images still to export)
-- [ ] [Simulation & Testing](Group_11_project_report.md) (tables written; decoder_units digits 0, 2, 4, 5, 7, 9, decoder_tens 0, 1, 2, units_counter UC1–UC4 and tens_counter TC1, TC2, TC4 passed; other results pending)
+- [ ] [Simulation & Testing](Group_11_project_report.md) (tables written; decoder_units digits 0, 2, 4, 5, 7, 9, decoder_tens 0, 1, 2, units_counter UC1–UC4, tens_counter TC1, TC2, TC4 and detector (all 4 cases) passed; other results pending)
 - [ ] [Limitations & Improvements](Group_11_project_report.md)
 - [ ] [Member Contributions](Group_11_project_report.md)
 - [ ] [References](Group_11_project_report.md)
@@ -22,7 +22,7 @@
 - [x] `units_counter`: built and tested; counting 1 … 9, carry at 9, 9 → 0 rollover, hold (EN = 0) and clear (CLR = 1) all pass (evidence: images/test-units-counter-*.png)
   - [ ] Reconcile the carry gate with the report (circuit: own AND3 for C; report: shared Q3·Q0)
 - [ ] `tens_counter`: built; 0 → 1 → 2 counting and clear (CLR = 1) **passed**; still to test: hold (at 2, set `tcar` = 0, then clock; display must stay 2)
-- [ ] `detector`: build and test
+- [x] `detector`: built and tested; DET-00, DET-01, DET-10, DET-11 all pass (evidence: images/test-detector-00/01/10/11.png)
 - [ ] `alert_latch`: build and test
 - [ ] `control`: build and test
 - [ ] `main`: wire the full system (remove temporary pins `ta`–`td`), run T1–T8, capture a timing diagram

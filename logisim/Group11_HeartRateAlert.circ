@@ -469,37 +469,37 @@ Test</a>
     <comp lib="9" loc="(620,1670)" name="Text">
       <a name="text" val="D'"/>
     </comp>
-    <comp lib="9" loc="(809,1065)" name="Text">
+    <comp lib="9" loc="(805,1065)" name="Text">
       <a name="font" val="SansSerif bold 20"/>
       <a name="text" val="8"/>
     </comp>
-    <comp lib="9" loc="(809,507)" name="Text">
+    <comp lib="9" loc="(805,505)" name="Text">
       <a name="font" val="SansSerif bold 20"/>
       <a name="text" val="1"/>
     </comp>
-    <comp lib="9" loc="(809,587)" name="Text">
+    <comp lib="9" loc="(805,585)" name="Text">
       <a name="font" val="SansSerif bold 20"/>
       <a name="text" val="2"/>
     </comp>
-    <comp lib="9" loc="(809,985)" name="Text">
+    <comp lib="9" loc="(805,985)" name="Text">
       <a name="text" val="7"/>
     </comp>
-    <comp lib="9" loc="(813,1148)" name="Text">
+    <comp lib="9" loc="(810,1145)" name="Text">
       <a name="font" val="SansSerif bold 20"/>
       <a name="text" val="9"/>
     </comp>
-    <comp lib="9" loc="(814,667)" name="Text">
+    <comp lib="9" loc="(810,665)" name="Text">
       <a name="font" val="SansSerif bold 20"/>
       <a name="text" val="3"/>
     </comp>
-    <comp lib="9" loc="(814,746)" name="Text">
+    <comp lib="9" loc="(810,745)" name="Text">
       <a name="text" val="4"/>
     </comp>
-    <comp lib="9" loc="(814,825)" name="Text">
+    <comp lib="9" loc="(810,825)" name="Text">
       <a name="font" val="SansSerif bold 20"/>
       <a name="text" val="5"/>
     </comp>
-    <comp lib="9" loc="(814,905)" name="Text">
+    <comp lib="9" loc="(810,905)" name="Text">
       <a name="font" val="SansSerif bold 20"/>
       <a name="text" val="6"/>
     </comp>
@@ -1157,6 +1157,37 @@ Test</a>
     <a name="circuit" val="detector"/>
     <a name="circuitnamedboxfixedsize" val="true"/>
     <a name="simulationFrequency" val="1.0"/>
+    <comp lib="0" loc="(310,410)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="U1"/>
+    </comp>
+    <comp lib="0" loc="(320,260)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="Q0"/>
+    </comp>
+    <comp lib="0" loc="(810,330)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="DET"/>
+      <a name="type" val="output"/>
+    </comp>
+    <comp lib="1" loc="(590,330)" name="AND Gate"/>
+    <comp lib="9" loc="(771,500)" name="Text">
+      <a name="text" val="DET = U1·Q0. Only U1 and Q0 are needed because the count freezes at 21 (A4)."/>
+    </comp>
+    <comp lib="9" loc="(828,168)" name="Text">
+      <a name="text" val="detector: limit detector (count = 21)"/>
+    </comp>
+    <wire from="(310,260)" to="(320,260)"/>
+    <wire from="(310,410)" to="(320,410)"/>
+    <wire from="(320,260)" to="(470,260)"/>
+    <wire from="(320,400)" to="(320,410)"/>
+    <wire from="(320,400)" to="(460,400)"/>
+    <wire from="(460,350)" to="(460,400)"/>
+    <wire from="(460,350)" to="(540,350)"/>
+    <wire from="(470,260)" to="(470,310)"/>
+    <wire from="(470,310)" to="(540,310)"/>
+    <wire from="(590,330)" to="(810,330)"/>
   </circuit>
   <circuit name="alert_latch">
     <a name="appearance" val="logisim_evolution"/>
