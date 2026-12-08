@@ -5,9 +5,26 @@
 - [x] [Devices & Components](Group_11_project_report.md)
 - [x] [Truth & State Tables](Group_11_project_report.md)
 - [x] [Simplification](Group_11_project_report.md)
-- [x] [Logic Diagrams](Group_11_project_report.md)
-- [ ] [Simulation & Testing](Group_11_project_report.md)
+- [x] [Logic Diagrams](Group_11_project_report.md) (text done; figure images still to export)
+- [ ] [Simulation & Testing](Group_11_project_report.md) (tables written; digit 0 passed; other results pending)
 - [ ] [Limitations & Improvements](Group_11_project_report.md)
 - [ ] [Member Contributions](Group_11_project_report.md)
 - [ ] [References](Group_11_project_report.md)
---- 
+- [x] [Appendix](Group_11_project_report.md)
+---
+
+# Logisim build ([guide](logic-diagram-build-guide.md))
+- [ ] `decoder_units`: built; digit 0 verified ([evidence](images/test-decoder-units-digit0.png))
+  - [ ] Set AND gate 9 (BC'D) to 3 inputs
+  - [ ] Test digits 1–9 on the display in `main` (screenshots for 2, 4, 7, 9 at least)
+  - [ ] Run the test vector `logisim/tests/decoder_units_test.txt`
+- [ ] `decoder_tens`: built; test 0, 1, 2
+- [ ] `units_counter`: built; test 0 → 9 → 0 and carry
+- [ ] `tens_counter`: built; test 00 → 01 → 10
+- [ ] `detector`: build and test
+- [ ] `alert_latch`: build and test
+- [ ] `control`: build and test
+- [ ] `main`: wire the full system (remove temporary pins `ta`–`td`), run T1–T8, capture a timing diagram
+- [ ] Export figures 7.1–7.8 to `docs/images/`
+- [ ] Circled K-map screenshots (Window → Combinational Analysis → Minimized) for Section 6
+---

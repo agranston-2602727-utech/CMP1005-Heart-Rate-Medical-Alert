@@ -4,6 +4,19 @@ How to build every logic diagram for the Heart-Rate Medical Alert in Logisim-evo
 
 > **Golden rule:** wire every gate from the final equations in report **Section 6.8**, and label every pin with the names from report **Section 5.1**. If the circuit and the report disagree, the marker will notice in the interview.
 
+> **Build status (from the saved `logisim/Group11_HeartRateAlert.circ`, 2026-12-08)**
+>
+> | Subcircuit | Status |
+> |---|---|
+> | `decoder_units` | Built with tunnels. Digit 0 verified on a display in `main`. **To fix:** AND gate 9 (BC'D) still has 2 inputs, so set it to 3 (step 5.1.7). Then test digits 1–9. |
+> | `decoder_tens` | Built (outputs labelled `a`–`g`, which is fine here). Not yet tested. |
+> | `units_counter` | Built with tunnels (FF0–FF3; inputs in the order CLK, EN, CLR). Not yet tested. |
+> | `tens_counter` | Built with tunnels (FFU0, FFU1; inputs in the order CLK, C, CLR). Not yet tested. |
+> | `detector`, `alert_latch`, `control` | Not yet built. |
+> | `main` | Contains only the temporary decoder test (pins `ta`–`td`, `decoder_units`, one display). |
+>
+> The input order on the counter boxes follows where you placed the pins, so it differs slightly from the reference sketch of `main`. That's fine: wire `main` by the pin **names** shown when you hover.
+
 > **If a menu or attribute name below looks slightly different in your window**, hover over things: Logisim shows a tooltip with the name of every tool, library item and component pin. The library folder names below are taken from your v5.0.0 window.
 
 ---
@@ -65,8 +78,8 @@ These are the only components the design uses (report Section 4.1). Do **not** u
 
 | You need                                     | Library folder → item                                       | Attributes to set in **Properties**                                |
 | -------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------ |
-| Input pin (T, and inputs inside subcircuits) | **Wiring → Pin** (or the input-pin icon in the top toolbar) | **Output?** = No (input); **Data Bits** = 1; **Label** = e.g. `T`  |
-| Output pin (outputs inside subcircuits)      | **Wiring → Pin** (or the output-pin icon)                   | **Output?** = Yes; **Data Bits** = 1; **Label** = e.g. `DET`       |
+| Input pin (T, and inputs inside subcircuits) | **Wiring → Pin** (or the input-pin icon in the top toolbar) | **Type** = Input; **Data Bits** = 1; **Label** = e.g. `T`  |
+| Output pin (outputs inside subcircuits)      | **Wiring → Pin** (or the output-pin icon)                   | **Type** = Output; **Facing** = **West** (connection on its left, where the wire arrives); **Data Bits** = 1; **Label** = e.g. `DET` |
 | Clock                                        | **Wiring → Clock**                                          | **High Duration** = 1; **Low Duration** = 1; **Label** = `CLK`     |
 | Constant 1                                   | **Wiring → Constant**                                       | **Data Bits** = 1; **Value** = 0x1                                 |
 | Tunnel (optional, to tidy long wires)        | **Wiring → Tunnel**                                         | **Label** = signal name; tunnels with the same label are connected |
@@ -74,7 +87,7 @@ These are the only components the design uses (report Section 4.1). Do **not** u
 | AND gate                                     | **Gates → AND Gate**                                        | **Number Of Inputs** = 2 or 3; **Data Bits** = 1                   |
 | OR gate                                      | **Gates → OR Gate**                                         | **Number Of Inputs** = 2, 3, 4 or 5                                |
 | NOR gate                                     | **Gates → NOR Gate**                                        | **Number Of Inputs** = 2                                           |
-| T flip-flop                                  | **Memory → T Flip-Flop**                                    | **Trigger** = Rising Edge; **Label** = e.g. `Q0`                   |
+| T flip-flop                                  | **Memory → T Flip-Flop**                                    | **Trigger** = Rising Edge; **Label** = `FF_Q0` etc. (never the same as a pin) |
 | 7-segment display                            | **Input/Output → 7-Segment Display**                        | **Active On High?** = Yes; **Label** = `UNITS` / `TENS`            |
 | LED                                          | **Input/Output → LED**                                      | **Active On High?** = Yes; **Label** = `ALERT`                     |
 | Text label                                   | Top toolbar **"A"**                                         | Type the text, e.g. `DET = U1·Q0`                                  |
@@ -85,11 +98,17 @@ These are the only components the design uses (report Section 4.1). Do **not** u
 - Hover over any component's pin to see its name (for example the flip-flop's **T**, **clock**, **R**, **S**, **Q**, **Q'**, or the display's **a–g** and **dp**).
 - **Gate Size = Narrow** makes the diagrams more compact (optional).
 
+**Label rules (Logisim-evolution enforces these):**
+- **Every label in one circuit must be unique, and labels are not case-sensitive.** `a` and `A` count as the same label, so Logisim shows *"There exists already a component with this label!"*. This is why the decoder outputs are labelled `seg_a`…`seg_g` (inputs `A`–`D` would clash with `a`–`d`), and why the flip-flops are labelled `FF_Q0`, `FF_U0` and so on rather than the same name as their output pins.
+- Use only letters, digits and underscores, starting with a letter (e.g. `ALERT_N`, `seg_a`). Avoid spaces and the `'` symbol in labels. Write complements in Text notes instead (e.g. a Text note `B'` next to the wire).
+- Labels in **different** subcircuits never clash. `T` in `control` and `T` in `main` are fine.
+- **Tunnels** are meant to share a label with each other. If Logisim refuses a tunnel label because a **pin** in the same circuit already uses it, add `_t` to every tunnel of that signal (e.g. tunnels `CLK_t` next to the input pin `CLK`).
+
 ---
 
 ## 3. Project set-up (do this once)
 
-1. **File → Save As** → create a folder `logisim` inside the repo (`C:\CMP1005-Heart-Rate-Medical-Alert\logisim`) → name the file `Group1_HeartRateAlert.circ` → **Save**.
+1. **File → Save As** → create a folder `logisim` inside the repo (`C:\CMP1005-Heart-Rate-Medical-Alert\logisim`) → name the file `Group11_HeartRateAlert.circ` → **Save**.
 2. Note the version from the title bar (**v5.0.0**). It goes in the report Appendix. Your partner must use the same version.
 3. Create the subcircuits. For each name below: click the **green +** in the left panel's small toolbar (or **Project → Add Circuit**), type the name, press **OK**:
 
@@ -111,6 +130,8 @@ These are the only components the design uses (report Section 4.1). Do **not** u
 
 **Pin order tip:** when a subcircuit is used inside `main`, it appears as a box. Input pins are placed on its left side and output pins on its right side, **in the same top-to-bottom order as you placed them** inside the subcircuit. So inside each subcircuit, put the input pins in a neat column on the left (in the order listed below) and the output pins in a column on the right.
 
+**Reference sketches:** Claude drew a Logisim-style sketch of every subcircuit and of `main` in the chat (Nov 30, 2026). The pin orders in this guide match those sketches. In the sketches, small named boxes are **tunnels** (Wiring → Tunnel): every tunnel with the same label is the same wire. Use tunnels the same way in `main` for `CLK`, `R`, `ALERT_N`, `Q0` and `U1`, so the long feedback wires don't cross the diagram.
+
 ---
 
 ## 4. Build order
@@ -131,13 +152,18 @@ Combinational parts come first because they are easy to test on their own (proje
 
 ### 5.1 `decoder_units` (Fig 7.1)
 
-**Target:** 3 NOT, 8 AND2, 1 AND3, 7 OR gates. Inputs A, B, C, D; outputs a–g.
+**Target:** 3 NOT, 8 AND2, 1 AND3, 7 OR gates. Inputs A, B, C, D; outputs seg_a–seg_g.
 
 1. Double-click `decoder_units` in the explorer.
-2. **Input pins:** Wiring → Pin (Output? = No). Place 4 pins in a column on the left, top to bottom, labelled `A`, `B`, `C`, `D`.
-3. **Output pins:** Wiring → Pin (Output? = Yes). Place 7 pins in a column on the far right, labelled `a`, `b`, `c`, `d`, `e`, `f`, `g`.
-4. **Input rails:** from each input pin draw a long horizontal wire to the right, then turn it down into a long vertical wire ("rail"). You will tap these rails for every gate.
-5. **NOT gates:** Gates → NOT Gate. Place 3, fed from B, C and D. Run their outputs as three more rails labelled with Text: `B'`, `C'`, `D'`.
+2. **Input pins:** Wiring → Pin (**Type = Input**). Place 4 pins in a column on the left, top to bottom, labelled `A`, `B`, `C`, `D`.
+3. **Output pins:** Wiring → Pin (**Type = Output**). Place 7 pins in a column on the far right, labelled `seg_a`, `seg_b`, `seg_c`, `seg_d`, `seg_e`, `seg_f`, `seg_g`. (Not `a`–`g`: Logisim labels are not case-sensitive, so `a` would clash with `A`. See the label rules in Section 2.)
+4. **Input rails:** a rail is a **short** horizontal wire from the pin to its own column, then a **long vertical wire going down**. It must **not** run across to the output pins: a wire that touches an output pin connects to it, so `A` wired to `seg_a` would just copy A.
+   - Give each input its own column, about 2–3 grid dots apart. Send **A** (the top pin) to the **farthest** column and **D** to the nearest, so that no pin wire crosses another rail.
+   - Run all four rails down to below where the last gate will be.
+   - Leave the output pins on the far right, unconnected for now. They get wired last, from the OR gates (step 9).
+5. **NOT gates:** Gates → NOT Gate. Place 3 to the right of the rails. Feed each one with a short horizontal wire tapped off the B, C and D rails; a **junction dot** appears where the tap joins the rail. Run each NOT output a little to the right and then down as three more rails. Put a Text note `B'`, `C'`, `D'` at the top of each one.
+   - **Dot = connected.** A wire that just crosses another wire **without** a dot is **not** connected, which is what you want when a tap crosses other rails on its way to a gate.
+   - To tap a rail, start dragging from a point on the rail with the Wiring tool (or from the gate input towards the rail). Check that the dot appears.
 6. **AND gates (product terms):** Gates → AND Gate, **Number Of Inputs = 2**. Place 8 in a column, and wire each one from the rails:
 
 | AND2 | Inputs from rails |
@@ -152,7 +178,19 @@ Combinational parts come first because they are easy to test on their own (proje
 | 8 | B, D' → **BD'** |
 
 7. Gates → AND Gate, **Number Of Inputs = 3**: place 1, inputs B, C', D → **BC'D**.
-8. **OR gates (one per segment):** Gates → OR Gate. Set **Number Of Inputs** before placing each one:
+   - Gates default to **2 inputs**. If you place this gate first and change it later, click it and check **Number Of Inputs = 3** in Properties: with only 2, the middle wire (C') lands on the gate body, connects to nothing, and the gate computes B·D, so digit 7 wrongly lights segment d.
+8. **OR gates (one per segment), using tunnels (recommended):** long rails crossing the OR rows easily merge or short (red wires). Tunnels avoid this, because a tunnel only connects to tunnels with exactly the same label. Names: `L_` = literal, `T_` = product term, `n` = "not" (labels can't contain `'`).
+   - **Literal tunnels:** tap each of the **A, B, C, D, B', C'** rails once with a short wire (dot on the rail) ending in a tunnel: `L_A`, `L_B`, `L_C`, `L_D`, `L_Bn`, `L_Cn`.
+   - **Term tunnels:** end each AND output wire in a tunnel: gate 1 `T_BD`, 2 `T_BnDn`, 3 `T_CnDn`, 4 `T_CD`, 5 `T_BnC`, 6 `T_CDn`, 7 `T_BCn`, 8 `T_BDn`, 9 `T_BCnD`.
+   - **OR inputs:** put a tunnel on every OR input with the name from the table below (e.g. seg_a's OR: `L_A`, `L_C`, `T_BD`, `T_BnDn`).
+   - A tunnel connects at its **pointed tip**. Use the **Facing** attribute so the tip touches the wire end.
+   - *Alternative (rails):* run each AND output down as a vertical "term rail", bring A, B, B', C, C', D across as "literal rails", and tap them with one dot per OR input. This only works if **no AND output wire shares a row with an OR input wire**; otherwise they merge into one wire.
+
+   - **Number Of Inputs must equal the number of wires** (a = 4, b = 3, c = 3, d = 5, e = 2, f = 4, g = 4). A gate shows one input point per input; a wire that ends on the gate's body between points is **not connected**, and that segment ignores the signal (this made seg_c, seg_d and seg_f stay 0 at input 0000).
+
+   **OR inputs as tunnels:** seg_a `L_A, L_C, T_BD, T_BnDn` · seg_b `L_Bn, T_CnDn, T_CD` · seg_c `L_B, L_Cn, L_D` · seg_d `L_A, T_BnC, T_BnDn, T_CDn, T_BCnD` · seg_e `T_BnDn, T_CDn` · seg_f `L_A, T_CnDn, T_BCn, T_BDn` · seg_g `L_A, T_BnC, T_BCn, T_CDn`
+
+   Gates → OR Gate. Set **Number Of Inputs** before placing each one:
 
 | Segment | OR inputs | Number Of Inputs |
 |---|---|---|
@@ -164,36 +202,40 @@ Combinational parts come first because they are easy to test on their own (proje
 | f | A, C'D', BC', BD' | 4 |
 | g | A, B'C, BC', CD' | 4 |
 
-9. Wire each OR output to its output pin (`a`…`g`).
+9. Wire each OR output to its output pin (segment a → `seg_a`, … segment g → `seg_g`).
 10. **Share the AND outputs:** one AND gate's output wire can branch to several OR gates. Click on the middle of an existing wire with the wiring tool and drag to start a branch. Each product term must exist **once** (this is the "sharing saves 7 AND gates" claim in report 6.6).
 11. Top toolbar **"A"** → add a title: `decoder_units: BCD to 7-segment (units)`.
 12. **Test:** select the Poke tool (hand). Click the input pins to set ABCD = 0000, 0001, … 1001 and check the output pins against report table 5.10.
-13. **Check the K-maps:** **Project → Analyze Circuit** → choose the output (e.g. `a`) → **K-Map** tab. The groups should match report 6.6. Take screenshots of these for the circled K-maps in Section 6.
+13. **Test the decoder.** Two tools gave empty results at first: **Project → Analyze Circuit** showed `-` for every output (with the message "Computing truth table instead of expression due to Tunnel"), and **Simulate → Test Vector…** read `U` for every output. The real cause was that the `seg_` output pins faced **East**, so they were never connected (fixed: Facing = West). Now that the pins are fixed, try both again:
+   - **Test Vector:** Simulate → Test Vector… → Load Vector → `logisim/tests/decoder_units_test.txt` → Run. All 10 rows should pass. Screenshot the result for report Section 8.
+   - **Analyze Circuit:** if it still shows `-` because of the tunnels, use step 14 for the K-maps instead. Close the window, and **never click Build Circuit** there, because that generates a new circuit.
+   - **Display test (always works, and is the clearest evidence):** in `main`, place the `decoder_units` box, 4 temporary input pins (labels `tA`–`tD`) wired to A–D, and a **7-Segment Display** (Active On High? = Yes) wired `seg_a`→a … `seg_g`→g. Poke 0000–1001 and check the display shows 0–9. Screenshot a few digits for report Section 8. Later, replace the temporary pins with the `units_counter` outputs.
+14. **Circled K-maps for report Section 6:** open **Window → Combinational Analysis** (a blank analyser, not tied to the circuit). In **Inputs & Outputs**, add inputs `A B C D` and outputs `seg_a`…`seg_g`. In **Table**, click the output cells to enter report table 5.10, and set rows 1010–1111 to `-` (don't care). The **Minimized** tab then shows each segment's K-map with its groups circled and the minimal expression, which should match report 6.6. Screenshot each one. Do **not** click Build Circuit.
 14. Ctrl+S.
 
 ### 5.2 `decoder_tens` (Fig 7.2)
 
-**Target:** 2 NOT, 1 NOR2, 1 Constant. Inputs U1, U0; outputs a–g.
+**Target:** 2 NOT, 1 NOR2, 1 Constant. Inputs U1, U0; outputs seg_a–seg_g.
 
 1. Double-click `decoder_tens`.
 2. Input pins (left, top to bottom): `U1`, `U0`.
-3. Output pins (right, top to bottom): `a`, `b`, `c`, `d`, `e`, `f`, `g`.
-4. Gates → NOT Gate from `U0` → its output wire goes to **a**, **d** and **e** (one wire, three branches).
-5. Gates → NOT Gate from `U1` → output to **c**.
-6. Gates → NOR Gate (**Number Of Inputs = 2**), inputs `U1` and `U0` → output to **f**.
-7. Wiring → Constant (**Value = 0x1**) → wire to **b**.
-8. Wire `U1` straight to **g**.
+3. Output pins (right, top to bottom): `a`, `b`, `c`, `d`, `e`, `f`, `g` (no clash here because the inputs are `U1`/`U0`; `seg_a`…`seg_g` also works). **Facing = West.**
+4. Gates → NOT Gate from `U0` → its output wire goes to **seg_a**, **seg_d** and **seg_e** (one wire, three branches).
+5. Gates → NOT Gate from `U1` → output to **seg_c**.
+6. Gates → NOR Gate (**Number Of Inputs = 2**), inputs `U1` and `U0` → output to **seg_f**.
+7. Wiring → Constant (**Value = 0x1**) → wire to **seg_b**.
+8. Wire `U1` straight to **seg_g**.
 9. Add a Text title: `decoder_tens: tens digit 0–2 to 7-segment`.
 10. **Test:** Poke U1U0 = 00, 01, 10 and compare with report table 5.11. Ctrl+S.
 
 ### 5.3 `units_counter` (Fig 7.3)
 
-**Target:** 4 T flip-flops, 3 AND3, 3 AND2, 1 OR2, 1 NOT. Inputs CLK, EN, CLR; outputs Q3, Q2, Q1, Q0, C.
+**Target:** 4 T flip-flops, 3 AND3, 3 AND2, 1 OR2, 1 NOT. Inputs EN, CLK, CLR; outputs Q3, Q2, Q1, Q0, C.
 
 1. Double-click `units_counter`.
-2. Input pins (left, top to bottom): `CLK`, `EN`, `CLR`.
+2. Input pins (left, top to bottom): `EN`, `CLK`, `CLR`. (This order lets the wires in `main` run without crossing.)
 3. Output pins (right, top to bottom): `Q3`, `Q2`, `Q1`, `Q0`, `C`.
-4. **Flip-flops:** Memory → **T Flip-Flop**. In Properties set **Trigger = Rising Edge**. Place 4 of them in a row, labelled `Q0`, `Q1`, `Q2`, `Q3`.
+4. **Flip-flops:** Memory → **T Flip-Flop**. In Properties set **Trigger = Rising Edge**. Place 4 of them in a row, labelled `FF_Q0`, `FF_Q1`, `FF_Q2`, `FF_Q3` (not `Q0`…`Q3`, which are already the output pins' labels).
 5. Hover over each flip-flop's pins to find **T**, the **clock** input (triangle), **R** (reset), **S** (set), **Q** and **Q'**.
 6. **Clock:** wire `CLK` to the clock input of **all four** flip-flops. Never take a flip-flop's clock from another flip-flop's Q (that would make a ripple counter).
 7. **Reset:** wire `CLR` to the **R** input of all four. Leave **S** unconnected.
@@ -202,14 +244,14 @@ Combinational parts come first because they are easy to test on their own (proje
 
 | Place | Number Of Inputs | Inputs | Output goes to |
 |---|---|---|---|
-| (wire only) | – | EN | **T** of `Q0` |
+| (wire only) | – | EN | **T** of `FF_Q0` |
 | NOT Gate | – | Q3 | rail **Q3'** |
-| AND Gate | 3 | EN, Q3', Q0 | **T** of `Q1` |
-| AND Gate | 3 | EN, Q1, Q0 | **T** of `Q2` |
+| AND Gate | 3 | EN, Q3', Q0 | **T** of `FF_Q1` |
+| AND Gate | 3 | EN, Q1, Q0 | **T** of `FF_Q2` |
 | AND Gate | 3 | Q2, Q1, Q0 | OR input |
 | AND Gate | 2 | Q3, Q0 | OR input **and** carry AND (shared) |
 | OR Gate | 2 | Q2Q1Q0, Q3Q0 | final AND |
-| AND Gate | 2 | EN, OR output | **T** of `Q3` |
+| AND Gate | 2 | EN, OR output | **T** of `FF_Q3` |
 | AND Gate | 2 | EN, Q3Q0 | output pin **C** |
 
 10. Add a Text title: `units_counter: synchronous BCD counter (T flip-flops)`.
@@ -220,24 +262,24 @@ Combinational parts come first because they are easy to test on their own (proje
 
 ### 5.4 `tens_counter` (Fig 7.4)
 
-**Target:** 2 T flip-flops, 1 AND2. Inputs CLK, C, CLR; outputs U1, U0.
+**Target:** 2 T flip-flops, 1 AND2. Inputs C, CLK, CLR; outputs U1, U0.
 
 1. Double-click `tens_counter`.
-2. Input pins: `CLK`, `C`, `CLR`. Output pins: `U1`, `U0`.
-3. Memory → T Flip-Flop (**Trigger = Rising Edge**) × 2, labelled `U0` and `U1`.
+2. Input pins (top to bottom): `C`, `CLK`, `CLR`. Output pins (top to bottom): `U1`, `U0`.
+3. Memory → T Flip-Flop (**Trigger = Rising Edge**) × 2, labelled `FF_U0` and `FF_U1` (not `U0`/`U1`, which are the output pins' labels).
 4. `CLK` → clock input of both. `CLR` → **R** of both. **S** unconnected.
-5. `C` → **T** of `U0` (straight wire).
-6. Gates → AND Gate (2 inputs): inputs `C` and `U0`'s Q → **T** of `U1`.
+5. `C` → **T** of `FF_U0` (straight wire).
+6. Gates → AND Gate (2 inputs): inputs `C` and `FF_U0`'s Q → **T** of `FF_U1`.
 7. Each Q → its output pin.
 8. Text title: `tens_counter: 0–2 (T flip-flops)`.
 9. **Test:** Poke `C = 1`, `CLR = 0`, and clock: 00 → 01 → 10. With `C = 0` it must hold. Ctrl+S.
 
 ### 5.5 `detector` (Fig 7.5)
 
-**Target:** 1 AND2. Inputs U1, Q0; output DET.
+**Target:** 1 AND2. Inputs Q0, U1; output DET.
 
 1. Double-click `detector`.
-2. Input pins: `U1`, `Q0`. Output pin: `DET`.
+2. Input pins (top to bottom): `Q0`, `U1`. Output pin: `DET`.
 3. Gates → AND Gate (2 inputs): `U1`, `Q0` → `DET`.
 4. Text: `DET = U1·Q0. Only U1 and Q0 are needed because the count freezes at 21 (A4).`
 5. **Test:** only U1 = 1 and Q0 = 1 gives DET = 1. Ctrl+S.
@@ -257,10 +299,10 @@ Combinational parts come first because they are easy to test on their own (proje
 
 ### 5.7 `control` (Fig 7.7)
 
-**Target:** 1 NOT. Inputs T, ALERT_N; outputs CLR, R, EN.
+**Target:** 1 NOT. Inputs T, ALERT_N; outputs EN, R, CLR.
 
 1. Double-click `control`.
-2. Input pins: `T`, `ALERT_N`. Output pins: `CLR`, `R`, `EN`.
+2. Input pins (top to bottom): `T`, `ALERT_N`. Output pins (top to bottom): `EN`, `R`, `CLR`.
 3. Gates → NOT Gate from `T` → its output branches to **both** `CLR` and `R`.
 4. Wire `ALERT_N` straight to `EN`.
 5. Text: `CLR = R = T'; EN = ALERT'. The clock is never gated.`
@@ -293,8 +335,8 @@ Combinational parts come first because they are easy to test on their own (proje
 | tens_counter **U1** | detector **U1** |
 | detector **DET** | alert_latch **S** |
 | alert_latch **ALERT** | the LED |
-| decoder_units **a–g** | `UNITS` display **a–g** (hover over the display's pins to match each letter) |
-| decoder_tens **a–g** | `TENS` display **a–g** |
+| decoder_units **seg_a–seg_g** | `UNITS` display **a–g** (seg_a → a, seg_b → b, …). The display's pins are **not** in a–g order: top row left to right **g, f, a, b**; bottom row left to right **e, d, c, dp**. Hover over each pin to confirm. |
+| decoder_tens **seg_a–seg_g** | `TENS` display **a–g** |
 
    Leave each display's **dp** (decimal point) pin unconnected.
 6. **Tidy up:** if wires get long, use Wiring → Tunnel with labels `CLK`, `CLR`, `EN` instead of running wires across the page. Add a Text title: `Heart-Rate Medical Alert: complete system`.
@@ -346,14 +388,16 @@ Run these in `main` and screenshot each result (Windows: **Win + Shift + S**).
 | `fig7-7-control.png` | Fig 7.7 Control |
 | `fig7-8-main.png` | Fig 7.8 Complete system |
 
-4. Save the K-map screenshots from **Project → Analyze Circuit** (step 5.1.13) as `docs/images/kmap-<name>.png` for report Section 6.
+4. Save the K-map screenshots from **Window → Combinational Analysis → Minimized** (step 5.1.14) as `docs/images/kmap-<name>.png` for report Section 6.
 
 ---
 
 ## 8. Final check before exporting
 
 - [ ] Every subcircuit name matches the table in step 3
-- [ ] Every pin is labelled with the report's names (T, CLK, EN, CLR, C, DET, S, R, ALERT, ALERT_N, Q3–Q0, U1, U0, a–g)
+- [ ] Every pin is labelled with the report's names (T, CLK, EN, CLR, C, DET, S, R, ALERT, ALERT_N, Q3–Q0, U1, U0, seg_a–seg_g)
+- [ ] No two labels in the same circuit match, ignoring upper/lower case (flip-flops are FF_Q0… / FF_U0…)
+- [ ] Every **output pin** has **Facing = West** and shows a 0/1 value inside it (a pin facing East connects on its right side, so a wire arriving from the left never reaches it, and the subcircuit's output shows blue in `main`)
 - [ ] Gate counts match report Section 4.4: 13 AND2, 4 AND3, 8 OR, 7 NOT, 3 NOR2, 1 constant, 6 T flip-flops
 - [ ] All six flip-flops have **Trigger = Rising Edge** and share the same `CLK`; no gate sits on the clock line
 - [ ] CLR reaches the **R** pin of all six flip-flops

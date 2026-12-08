@@ -346,7 +346,7 @@ This section defines every device used in the design: what it is, how it behaves
 | Item                                                            | Purpose                                                                       |
 | --------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | Splitter                                                        | Groups or separates the counter bits on one wire                              |
-| Tunnels and labels                                              | Keep the main circuit readable (labels count towards the logic diagram marks) |
+| Tunnels (Wiring → Tunnel) and labels                            | A tunnel connects only to tunnels with exactly the same label, so a signal can reach a distant gate without a long wire crossing others. Used in `decoder_units` (`L_` literal and `T_` term tunnels) and in both counters. Labels count towards the logic diagram marks |
 | Output pins and probes                                          | Let us read the counter bits during testing                                   |
 | Logisim-evolution                                               | The simulator used for the build, tests and timing diagram                    |
 | Stopwatch                                                       | Proves the display runs at 1 second per count over 20 counts                  |
@@ -862,14 +862,16 @@ The circuit was built in Logisim-evolution as one project file with a separate s
 
 **Inputs:** A, B, C, D (= Q3, Q2, Q1, Q0). **Outputs:** segments a–g, labelled `seg_a`–`seg_g` in Logisim, because Logisim labels are not case-sensitive and `a`–`d` would otherwise clash with the inputs `A`–`D`.
 
-Three NOT gates produce B', C' and D'. The nine product terms (BD, B'D', C'D', CD, B'C, CD', BC', BD' and BC'D) are each built once from an AND gate, and each output is fanned out to every segment that uses it. One OR gate per segment then forms the sum. In total the decoder uses 8 AND2, 1 AND3, 7 OR and 3 NOT gates.
+Three NOT gates produce B', C' and D', so seven vertical rails (A, B, C, D, B', C', D') feed the gates. The nine product terms (BD, B'D', C'D', CD, B'C, CD', BC', BD' and BC'D) are each built once from an AND gate. Each AND output ends in a named **tunnel** (`T_BD`, `T_BnDn`, … `T_BCnD`, where `n` means "not"), and the single literals the OR gates need are tapped from the rails into tunnels `L_A`, `L_B`, `L_C`, `L_D`, `L_Bn` and `L_Cn`. Each OR gate (one per segment) takes its inputs from tunnels with the same names, so a shared term such as B'D' reaches segments a, d and e without any wire crossing the diagram. In total the decoder uses 8 AND2, 1 AND3, 7 OR and 3 NOT gates.
+
+Tunnels were used after a first version wired the AND outputs to the OR gates directly: where an AND output and an OR input lay on the same row, Logisim merged them into one wire and two outputs ended up driving it (Section 8.4). The `seg_` output pins face West, so that their connection point is on the side where the wires arrive.
 
 ## 7.2 Tens BCD-to-7-segment decoder
 
 ![Figure 7.2: Tens BCD-to-7-segment decoder](images/fig7-2-decoder-tens.png)
 *Figure 7.2: `decoder_tens` subcircuit*
 
-**Inputs:** U1, U0. **Outputs:** segments a–g (labelled `seg_a`–`seg_g`, as in the units decoder).
+**Inputs:** U1, U0. **Outputs:** segments a–g, labelled `a`–`g` (no label clash here, because the inputs are named U1 and U0).
 
 U0' (one NOT gate) drives segments a, d and e. U1' (one NOT gate) drives c. Segment f is a single NOR gate, (U1 + U0)'. Segment g is wired straight from U1, and segment b is tied to a constant 1.
 
@@ -880,7 +882,7 @@ U0' (one NOT gate) drives segments a, d and e. U1' (one NOT gate) drives c. Segm
 
 **Inputs:** CLK, EN, CLR. **Outputs:** Q3, Q2, Q1, Q0 and the carry C.
 
-Four rising-edge T flip-flops share the same clock, which makes the counter synchronous. CLR drives every flip-flop's asynchronous reset (R). The toggle inputs follow Section 6.1: T0 = EN, T1 = EN·Q3'·Q0, T2 = EN·Q1·Q0 and T3 = EN·(Q2·Q1·Q0 + Q3·Q0). The Q3·Q0 term is built once and shared between T3 and the carry, C = EN·Q3·Q0. This subcircuit uses 3 AND3, 3 AND2, 1 OR2 and 1 NOT gate.
+Four rising-edge T flip-flops share the same clock, which makes the counter synchronous. CLR drives every flip-flop's asynchronous reset (R). The toggle inputs follow Section 6.1: T0 = EN, T1 = EN·Q3'·Q0, T2 = EN·Q1·Q0 and T3 = EN·(Q2·Q1·Q0 + Q3·Q0). The Q3·Q0 term is built once and shared between T3 and the carry, C = EN·Q3·Q0. This subcircuit uses 3 AND3, 3 AND2, 1 OR2 and 1 NOT gate. The flip-flops are labelled FF0–FF3, and tunnels (CLK, EN, CLR, Q0–Q3, T1–T3) carry the shared signals so the feedback wires from the flip-flop outputs to the gates do not cross the diagram.
 
 ## 7.4 Tens counter
 
@@ -889,7 +891,7 @@ Four rising-edge T flip-flops share the same clock, which makes the counter sync
 
 **Inputs:** CLK, C, CLR. **Outputs:** U1, U0.
 
-Two T flip-flops on the same clock as the units digit, with R driven by CLR. TU0 is wired straight from the carry C, and TU1 = C·U0 uses one AND2 gate. The tens digit therefore advances only on the clock edge where the units digit rolls over from 9 to 0.
+Two T flip-flops (labelled FFU0 and FFU1) on the same clock as the units digit, with R driven by CLR. TU0 is wired straight from the carry C, and TU1 = C·U0 uses one AND2 gate. The tens digit therefore advances only on the clock edge where the units digit rolls over from 9 to 0.
 
 ## 7.5 Limit detector
 
@@ -928,6 +930,66 @@ The main circuit connects the subcircuits as shown in the block diagram (Figure 
 **Totals for the complete system:** 6 T flip-flops, 13 AND2, 4 AND3, 8 OR, 7 NOT and 3 NOR2 gates, 1 constant, 2 7-segment displays, 1 LED, 1 input pin and 1 clock (Section 4.4).
 
 ---
+
+# Simulation & Testing
+
+## 8.1 Method
+
+Each subcircuit is tested on its own before it is connected in `main`, and the complete system is then tested against the project guide's tests T1–T8.
+
+- **Combinational blocks** (decoders, detector, control) are tested by setting every input combination with the Poke tool and checking the outputs against the truth tables in Section 5.
+- **The units decoder** is tested with a temporary test set-up in `main`: four input pins (`ta`–`td`) drive the `decoder_units` block, whose outputs drive a real 7-segment display. Stepping the inputs from 0000 to 1001 must show the digits 0 to 9. A Logisim test vector with the same ten rows is also provided (`logisim/tests/decoder_units_test.txt`, run with **Simulate → Test Vector**).
+- **Sequential blocks** (counters, latch) are tested by poking the clock and control inputs and checking each state against the state tables in Section 5.
+- **The complete system** runs with the Clock component at 1 tick high and 1 tick low and the tick frequency at 2 Hz, giving a 1 Hz clock (A2).
+
+%% Status as of 2026-12-08: decoder_units is built and digit 0 is verified; the other subcircuits are partly built (see 8.2). Update the Actual/Result columns as each test is run, and add the screenshots to docs/images/. %%
+
+## 8.2 Subcircuit tests
+
+| Test | Subcircuit | Input | Expected | Actual | Result | Evidence |
+|---|---|---|---|---|---|---|
+| D0 | `decoder_units` | ABCD = 0000 | Display shows 0 (a–f on, g off) | Display shows 0; seg_a–seg_f = 1, seg_g = 0 | **Pass** | Figure 8.1 |
+| D2 | `decoder_units` | 0010 | Display shows 2 | | Pending | |
+| D4 | `decoder_units` | 0100 | Display shows 4 | | Pending | |
+| D7 | `decoder_units` | 0111 | Display shows 7 (a, b, c only) | | Pending (see 8.4, item 7) | |
+| D9 | `decoder_units` | 1001 | Display shows 9 | | Pending | |
+| D1, D3, D5, D6, D8 | `decoder_units` | remaining digits | Display shows 1, 3, 5, 6, 8 | | Pending | |
+| DT | `decoder_tens` | U1U0 = 00, 01, 10 | Display shows 0, 1, 2 | | Built, not yet tested | |
+| UC | `units_counter` | EN = 1, clock 10 times | 0000 → … → 1001 → 0000; C = 1 only at 1001 | | Built, not yet tested | |
+| TC | `tens_counter` | C = 1, clock twice | 00 → 01 → 10 | | Built, not yet tested | |
+| DET | `detector` | U1, Q0 | DET = 1 only when U1 = Q0 = 1 | | Not yet built | |
+| SR | `alert_latch` | S, R sequences | Set, hold, reset as table 5.8 | | Not yet built | |
+| CTL | `control` | T, ALERT_N | CLR = R = T'; EN = ALERT_N | | Not yet built | |
+
+![Figure 8.1: decoder_units test, input 0000](images/test-decoder-units-digit0.png)
+*Figure 8.1: `decoder_units` tested in `main` with inputs ta–td = 0000. The display shows 0: segments a–f lit, g off.*
+
+## 8.3 System tests (complete circuit)
+
+| Test | Action | Expected | Actual | Result |
+|---|---|---|---|---|
+| T1 Idle | T = 0, clock running | Display 00, alert off | | Pending |
+| T2 Short fluctuation | T = 1 for about 8 s, then T = 0 | Counts 01…08, then resets to 00, no alert | | Pending |
+| T3 Just under limit | T = 1 until 20, then T = 0 | No alert, resets to 00 | | Pending |
+| T4 Sustained change | T = 1 past 20 s | Alert turns on at 21 | | Pending |
+| T5 After alert | Keep T = 1 | Display frozen at 21, alert stays on | | Pending |
+| T6 Recovery | T = 0 after the alert | Display 00, alert off | | Pending |
+| T7 Rollovers | Watch 09 → 10 and 19 → 20 | Tens digit advances once, units return to 0 | | Pending |
+| T8 Timing | Stopwatch over 20 counts | Within about 1 s | | Pending |
+
+## 8.4 Problems found during the build and how they were fixed
+
+| # | Date | Symptom | Cause | Fix |
+|---|---|---|---|---|
+| 1 | 2026-11-30 | Logisim refused the output label `a`: "There exists already a component with this label" | Logisim labels are not case-sensitive, so `a` clashed with the input `A` | Decoder outputs renamed `seg_a`–`seg_g`; flip-flops labelled FF0–FF3 and FFU0/FFU1 |
+| 2 | 2026-11-30 | Inputs A–D connected straight to outputs seg_a–seg_d | Input wires were drawn across to the output pins | Redrawn as vertical rails ending below the gates |
+| 3 | 2026-12-01 | Red (conflict) and blue (floating) wires in the OR section of `decoder_units` | AND outputs and OR inputs on the same row merged into one wire, and gate 7's output landed on the wrong rail | OR section rebuilt with tunnels (`L_` and `T_` names) |
+| 4 | 2026-12-08 | Project → Analyze Circuit showed "-" for every output; the test vector read `U` for every output; the decoder's outputs were blue in `main` | The `seg_` output pins faced East, so their connection point was on the side away from the wires and they never received a value | Output pins set to Facing = West |
+| 5 | 2026-12-08 | seg_c, seg_d and seg_f stayed 0 at input 0000 | Those OR gates had fewer inputs than wires, so some wires ended on the gate body and connected to nothing | Number Of Inputs set to 3, 5 and 4 |
+| 6 | 2026-12-08 | The display showed the wrong segments | The 7-segment display's pins are ordered g, f, a, b (top) and e, d, c, dp (bottom), not a–g | Display rewired pin by pin |
+| 7 | 2026-12-08 | **Open.** Found by inspecting the saved `.circ` file: AND gate 9 (BC'D) still has the default 2 inputs, so its middle wire (C') is not connected and it computes B·D | Number Of Inputs left at the default | Set gate 9 to 3 inputs and check that its three wires reach the three input points; then test digit 7 (D7), which would otherwise light segment d |
+
+---
 # Limitation and Improvement
 
 
@@ -962,6 +1024,21 @@ Urias, O. M. (2025, March 28). _The S-R Latch (Quickstart tutorial)_. Build Elec
 
 
 ---
-**Appendix** 
+# Appendix
+
+| Item | Detail |
+|---|---|
+| Simulation file | `logisim/Group11_HeartRateAlert.circ` |
+| Simulator | Logisim-evolution v5.0.0 (both group members use the same version) |
+| Subcircuits | `main`, `decoder_units`, `decoder_tens`, `units_counter`, `tens_counter`, `detector`, `alert_latch`, `control` |
+| Test vector | `logisim/tests/decoder_units_test.txt` (digits 0–9 for `decoder_units`) |
+| Build guide | `docs/logic-diagram-build-guide.md` |
+
+**How to run the simulation**
+
+1. Open `logisim/Group11_HeartRateAlert.circ` in Logisim-evolution v5.0.0.
+2. Double-click `main` in the circuit list.
+3. Choose **Simulate → Auto-Tick Frequency → 2 Hz** (1 tick high + 1 tick low = a 1 Hz clock), then **Simulate → Auto-Tick Enabled** (Ctrl+K).
+4. With the Poke tool (hand), click the trigger pin `T` to set it to 1 (heart rate changed) or 0 (normal), and watch the seconds display and the ALERT LED.
 
 
