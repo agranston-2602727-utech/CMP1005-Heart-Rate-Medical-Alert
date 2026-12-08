@@ -6,9 +6,9 @@
 - [x] [Truth & State Tables](Group_11_project_report.md)
 - [x] [Simplification](Group_11_project_report.md)
 - [x] [Logic Diagrams](Group_11_project_report.md) (text done; figure images still to export)
-- [ ] [Simulation & Testing](Group_11_project_report.md) (tables written; decoder_units digits 0, 2, 4, 5, 7, 9, decoder_tens 0, 1, 2, units_counter UC1–UC4, tens_counter TC1, TC2, TC4, detector (all 4 cases) and alert_latch (all 7 steps) passed; other results pending)
-- [ ] [Limitations & Improvements](Group_11_project_report.md)
-- [ ] [Member Contributions](Group_11_project_report.md)
+- [ ] [Simulation & Testing](Group_11_project_report.md) (tables written; decoder_units digits 0, 2, 4, 5, 7, 9, decoder_tens 0, 1, 2, units_counter UC1–UC4, tens_counter TC1, TC2, TC4, detector (all 4 cases), alert_latch (all 7 steps) and control (all 4 cases) passed; still pending: decoder digits 1, 3, 6, 8, tens_counter hold, T1–T8)
+- [x] [Limitations & Improvements](Group_11_project_report.md)
+- [x] [Member Contributions](Group_11_project_report.md)
 - [ ] [References](Group_11_project_report.md)
 - [x] [Appendix](Group_11_project_report.md)
 ---
@@ -24,7 +24,7 @@
 - [ ] `tens_counter`: built; 0 → 1 → 2 counting and clear (CLR = 1) **passed**; still to test: hold (at 2, set `tcar` = 0, then clock; display must stay 2)
 - [x] `detector`: built and tested; DET-00, DET-01, DET-10, DET-11 all pass (evidence: images/test-detector-00/01/10/11.png)
 - [x] `alert_latch`: built and tested; reset, hold, set, hold-after-set, reset-after-set and the forbidden S = R = 1 case all behave as table 5.8 (evidence: images/test-alert-latch-*.png)
-- [ ] `control`: build and test
+- [x] `control`: built and tested; CTL-00, CTL-01, CTL-10, CTL-11 all pass (evidence: images/test-control-00/01/10/11.png)
 - [ ] `main`: wire the full system (replace the counter test pins `tclk`/`ten`/`tclr` and `tclk2`/`tcar`/`tclr2` with the real clock, `control`, `detector` and `alert_latch`), run T1–T8, capture a timing diagram
 - [ ] Export figures 7.1–7.8 to `docs/images/`
 - [ ] Circled K-map screenshots (Window → Combinational Analysis → Minimized) for Section 6

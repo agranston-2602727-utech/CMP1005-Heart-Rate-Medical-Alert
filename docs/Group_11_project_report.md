@@ -916,7 +916,7 @@ Two cross-coupled NOR gates. Each gate's output feeds back into one input of the
 ![Figure 7.7: Control](images/fig7-7-control.png)
 *Figure 7.7: `control` subcircuit*
 
-**Inputs:** T, ALERT_N. **Outputs:** CLR, R, EN.
+**Inputs:** T, ALERT_N. **Outputs (top to bottom):** EN, R, CLR.
 
 One NOT gate forms T', which drives both CLR (the counters' asynchronous reset) and R (the latch reset). EN is wired straight from ALERT_N. The clock is never gated; the enable acts only through the flip-flops' T inputs.
 
@@ -977,7 +977,10 @@ Each subcircuit is tested on its own before it is connected in `main`, and the c
 | L6 | `alert_latch` | then R = 1 (S = 0) | Reset: ALERT = 0, ALERT_N = 1 | ALERT = 0, ALERT_N = 1 | **Pass** | Figure 8.27 |
 | L8a | `alert_latch` | S = 1, R = 1 | Forbidden: both outputs 0 | ALERT = 0, ALERT_N = 0 | **As expected** | Figure 8.28 |
 | L8b | `alert_latch` | then S = 0 (R = 1) | Latch settles reset: ALERT = 0, ALERT_N = 1 | ALERT = 0, ALERT_N = 1 | **Pass** | Figure 8.29 |
-| CTL | `control` | T, ALERT_N | CLR = R = T'; EN = ALERT_N | | Not yet built | |
+| CTL-00 | `control` | T = 0, ALERT_N = 0 | EN = 0, R = 1, CLR = 1 (clear) | EN = 0, R = 1, CLR = 1 | **Pass** | Figure 8.30 |
+| CTL-01 | `control` | T = 0, ALERT_N = 1 | EN = 1, R = 1, CLR = 1 (clear) | EN = 1, R = 1, CLR = 1 | **Pass** | Figure 8.31 |
+| CTL-10 | `control` | T = 1, ALERT_N = 0 | EN = 0, R = 0, CLR = 0 (alert on: count frozen) | EN = 0, R = 0, CLR = 0 | **Pass** | Figure 8.32 |
+| CTL-11 | `control` | T = 1, ALERT_N = 1 | EN = 1, R = 0, CLR = 0 (counting) | EN = 1, R = 0, CLR = 0 | **Pass** | Figure 8.33 |
 
 ![Figure 8.1: decoder_units test, input 0000](images/test-decoder-units-digit0.png)
 *Figure 8.1: `decoder_units` tested in `main` with inputs ta–td = 0000. The display shows 0: segments a–f lit, g off.*
@@ -1076,6 +1079,20 @@ The alert latch was tested by changing one input at a time through the sequence 
 ![Figure 8.29: alert_latch test, release S first](images/test-alert-latch-forbidden-release.png)
 *Figure 8.29: S released to 0 while R stays 1. The latch settles in the reset state (ALERT = 0, ALERT_N = 1), as it does in the complete circuit when T returns to 0.*
 
+The control block was tested with all four combinations of its inputs T and ALERT_N (table 5.9). In every case R and CLR are equal and are the opposite of T (one NOT gate drives both through a junction), and EN equals ALERT_N (a plain wire, so EN = ALERT').
+
+![Figure 8.30: control test, T = 0, ALERT_N = 0](images/test-control-00.png)
+*Figure 8.30: T = 0, ALERT_N = 0. EN = 0, R = 1, CLR = 1: the heart rate is normal, so the counters and the latch are held clear.*
+
+![Figure 8.31: control test, T = 0, ALERT_N = 1](images/test-control-01.png)
+*Figure 8.31: T = 0, ALERT_N = 1. EN = 1, R = 1, CLR = 1: still clearing. EN is 1, but the asynchronous clear overrides counting, which is why EN is a don't-care when T = 0.*
+
+![Figure 8.32: control test, T = 1, ALERT_N = 0](images/test-control-10.png)
+*Figure 8.32: T = 1, ALERT_N = 0 (alert on). EN = 0, R = 0, CLR = 0: the count is frozen at 21 and the alert is held.*
+
+![Figure 8.33: control test, T = 1, ALERT_N = 1](images/test-control-11.png)
+*Figure 8.33: T = 1, ALERT_N = 1 (no alert yet). EN = 1, R = 0, CLR = 0: the counter counts.*
+
 ## 8.3 System tests (complete circuit)
 
 | Test | Action | Expected | Actual | Result |
@@ -1104,19 +1121,49 @@ The alert latch was tested by changing one input at a time through the sequence 
 | 9 | 2026-12-08 | Every wire in `alert_latch` turned red (E) as soon as the feedback loop was complete | With S = R = 0 the latch had never been set or reset, so each NOR kept changing the other's input and the simulator reported an oscillation | Not a wiring fault: poking R = 1 once resets the latch and it is stable from then on. In `main` this cannot happen, because T = 0 at start-up gives R = 1 (A8) |
 
 ---
-# Limitation and Improvement
+# Limitations & Improvements
 
+## 9.1 Limitations of the design
 
+| # | Limitation | Effect | Possible improvement |
+|---|---|---|---|
+| 1 | The trigger T is a single switch, not a real sensor | The circuit cannot measure heart rate itself; it assumes an external sensor has already decided whether the rate is abnormal, and that the signal is clean (A10) | Add a comparator or threshold stage that produces T from a real sensor signal |
+| 2 | The count is fixed at 21 by hard-wired gates (DET = U1·Q0) | Changing the alert time means redesigning the detector | Use a loadable limit (switches plus a magnitude comparator) so the threshold can be set without rewiring |
+| 3 | Timing depends on a 1 Hz Logisim clock (A2) | Simulation speed varies with the computer, so "one count per second" is only approximate (test T8 allows about 1 s of error) | Drive the counter from a crystal-based divider in a hardware build |
+| 4 | The counter clears as soon as T returns to 0 (A5) | A one-second dip in T restarts the 20 s window, so a brief sensor glitch can delay a real alert | Add debouncing (A10) or a short grace period before clearing |
+| 5 | The alert is a single LED | No sound, and no record of when or how often alerts happened | Add a buzzer output and an event counter |
+| 6 | The NOR latch has a forbidden state (S = R = 1) and oscillates if it starts with S = R = 0 | Safe in `main` only because T = 0 at start-up gives R = 1 (A8, problem 9 in 8.4) | Use a D flip-flop with a proper reset, or a power-on reset pulse |
+| 7 | The count freezes at 21 and the tens digit only has two flip-flops (A4) | The display cannot show how long the abnormal rate lasted after the alert | Extend the tens counter to mod-10 and keep counting after the alert, if that information is wanted |
+| 8 | The alert can only be cleared by T returning to 0; there is no acknowledge button (A3, A7) | A carer cannot silence the alert while the rate is still abnormal | Add an acknowledge input that resets the latch but leaves the count frozen |
 
+## 9.2 Limitations of the project process
 
+**Learning Logisim-evolution.** The biggest limitation was that neither of us had used Logisim before this project. A large share of the build time went into learning the tool rather than the logic. Most of the problems in table 8.4 are tool problems, not design errors:
 
+- Labels are not case-sensitive, so the output `a` clashed with the input `A` (problem 1).
+- Pin direction (Facing) decides where the connection point is. Output pins facing the wrong way never received a value, and every output read "-" or `U` (problem 4).
+- Gates default to 2 inputs, and a wire that ends on the gate body connects to nothing. This silently dropped inputs to the OR gates and to AND gate 9 (problems 5 and 7).
+- The 7-segment display's pins are not in a–g order (problem 6).
+- Simple actions such as using the Poke tool to change an input, reading red (conflict) and blue (floating) wires, and recognising that a red latch was an oscillation, not a wiring fault (problem 9), all had to be learned along the way.
 
+**Sharing one circuit file through Git.** The whole design lives in one `.circ` file, which is XML. When both of us edited it on the same day, Git could not merge the changes cleanly. We had to resolve merge conflicts (commits `30413fb` and `0a5ca21`, 7 Dec) and a "divergent branches" pull error (8 Dec). Logisim also writes an autosave file that was committed by mistake and had to be removed from tracking (`855aa64`). Better practice would have been to agree who edits which subcircuit, pull before every session, and add the autosave file to `.gitignore` from the start.
 
+**Time.** Most of the building and all of the testing happened between 30 November and 8 December. Because of this, some tests in section 8 are still pending: decoder_units digits 1, 3, 6 and 8, the tens_counter hold test, and system tests T1–T8 on the fully wired `main`.
 
+**Hand-drawn K-maps and the circuit drifting from the report.** The simplification in section 6 was done by hand. The built circuit sometimes differs slightly from the report. For example, the units counter uses its own AND3 for the carry instead of sharing Q3·Q0 as section 6.2 describes. Using Logisim's Combinational Analysis tool to check each block against its truth table would catch this earlier.
 
+--- 
 
+# Member Contributions
 
+The dates below come from the project's Git commit history (38 commits from 29 November to 8 December 2026).
 
+| Member | Report sections | Logisim work | Testing and evidence | Other |
+|---|---|---|---|---|
+| **Anthony Granston** | Introduction (29 Nov); Assumptions, Devices & Components, Truth & State Tables, Simplification (30 Nov); Simulation & Testing write-up and test status (8 Dec) | Started the Logisim file and layout (30 Nov); built `decoder_units` (30 Nov); fixed `decoder_units` wiring and AND gate 9 (8 Dec); added `decoder_tens` and `units_counter` to `main` for testing (8 Dec); built `control` (8 Dec) | Decoder tests (units digits 0, 2, 4, 5, 7, 9; tens 0, 1, 2); counter tests (UC1–UC4, TC1, TC2, TC4); control tests (CTL-00 to CTL-11), all with screenshot evidence (8 Dec) | Set up the repository, README and to-do tracker (29–30 Nov); wrote the logic diagram build guide (30 Nov); resolved merge conflicts and merged both members' work into `main` (7–8 Dec); removed the autosave file from tracking |
+| **Romecia Holness** | Design Rationale and the first draft of the Devices & Components and Truth Tables sections (29 Nov); report revisions (29–30 Nov) | Built `decoder_tens` (1 Dec), `units_counter` (2 Dec) and `tens_counter` (5 Dec); built `detector` and `alert_latch` (8 Dec) | Detector tests (DET-00, 01, 10, 11) and all 7 alert_latch steps with screenshot evidence (8 Dec) | Wrote the build and test guide for `detector`, `alert_latch` and `control` (8 Dec); fixed staging and file issues during the 30 Nov build session |
+
+**Shared work.** Both members agreed the overall design (BCD counters, the count-21 limit and the NOR latch), checked each other's subcircuits when they were merged, and used the same Logisim-evolution version (v5.0.0) so the file opened the same way on both machines.
 
 --- 
 
