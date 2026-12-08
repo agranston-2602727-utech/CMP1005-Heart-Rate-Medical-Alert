@@ -2,3 +2,5 @@
 local-docs/
 # User-specific files
 .obsidian/
+# Logisim autosave backups
+*.circ.autosave
