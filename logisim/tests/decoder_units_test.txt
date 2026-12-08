@@ -1,0 +1,14 @@
+# Test vector for decoder_units (report table 5.10)
+# Load in Logisim-evolution: open decoder_units, then Simulate -> Test Vector... -> Load Vector
+# Inputs: A B C D (A = MSB). Outputs: seg_a ... seg_g (1 = segment on).
+A B C D seg_a seg_b seg_c seg_d seg_e seg_f seg_g
+0 0 0 0 1 1 1 1 1 1 0
+0 0 0 1 0 1 1 0 0 0 0
+0 0 1 0 1 1 0 1 1 0 1
+0 0 1 1 1 1 1 1 0 0 1
+0 1 0 0 0 1 1 0 0 1 1
+0 1 0 1 1 0 1 1 0 1 1
+0 1 1 0 1 0 1 1 1 1 1
+0 1 1 1 1 1 1 0 0 0 0
+1 0 0 0 1 1 1 1 1 1 1
+1 0 0 1 1 1 1 1 0 1 1
