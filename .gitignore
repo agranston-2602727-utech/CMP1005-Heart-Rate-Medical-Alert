@@ -4,3 +4,5 @@ local-docs/
 .obsidian/
 # Logisim autosave backups
 *.circ.autosave
+# Screen recordings (too large for Git; kept in OneDrive/Moodle instead)
+docs/*.mp4

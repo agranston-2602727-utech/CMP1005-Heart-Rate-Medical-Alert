@@ -1,0 +1,12 @@
+# Sequential test vector for alert_latch (report table 5.8: reset, hold, set, hold, reset)
+# Run: Simulate -> Test Vector... on alert_latch, or headless:
+#   logisim-evolution.exe -w alert_latch logisim/tests/alert_latch_test.txt logisim/Group11_HeartRateAlert.circ
+# Rows in the same <Set> run in <Seq> order without resetting, so the latch keeps its state.
+# The forbidden S = R = 1 case is not included: it is shown by screenshot in report section 8.2.
+<Set> <Seq> S R ALERT ALERT_N
+1     1         0 1 0     1
+1     2         0 0 0     1
+1     3         1 0 1     0
+1     4         0 0 1     0
+1     5         0 1 0     1
+1     6         0 0 0     1

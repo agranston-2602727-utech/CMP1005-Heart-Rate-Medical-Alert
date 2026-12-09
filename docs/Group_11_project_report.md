@@ -3,8 +3,8 @@
 ## SCIT
 ## Project: CMP1005-Group-Assignment Heart-Rate Medical Alert
 
-**Lecturer:** Karlene Black 
-**Group Members:** Anthony Granston #() & Romecia Holness #()
+**Lecturer:** Ms. Karlene Black 
+**Group Members:** Anthony Granston (2602727) & Romecia Holness (2602869)
 **Date:** November 28, 2026
 
 --- 
@@ -248,8 +248,8 @@ This section defines every device used in the design: what it is, how it behaves
 | 2 | Clock | Square box with a square-wave mark | Produces a regular 0/1 square wave | 1 | 1 Hz time base for all flip-flops |
 | 3 | T flip-flop (with asynchronous clear) | Rectangle with inputs T, clock (triangle) and R; outputs Q and Q' | Holds its value when T = 0 and toggles when T = 1, on the clock edge; R forces Q = 0 | 6 | Seconds counter: 4 for the units digit, 2 for the tens digit |
 | 4 | SR latch (built from 2 NOR gates) | Two cross-coupled NOR gates | Remembers one bit: S sets it to 1, R resets it to 0 | 1 | Alert latch (S = detector, R = T') |
-| 5 | AND gate, 2-input | D-shaped body | Output is 1 only when all inputs are 1 | 13 | Counter and carry logic (5), units decoder terms (8) |
-| 6 | AND gate, 3-input | D-shaped body | Output is 1 only when all inputs are 1 | 4 | Counter T-input logic (3), units decoder term BC'D (1) |
+| 5 | AND gate, 2-input | D-shaped body | Output is 1 only when all inputs are 1 | 12 | Counter and carry logic (4), units decoder terms (8) |
+| 6 | AND gate, 3-input | D-shaped body | Output is 1 only when all inputs are 1 | 5 | Counter T-input logic (3), carry (1), units decoder term BC'D (1) |
 | 7 | OR gate, 2 to 5 inputs | Curved, pointed body | Output is 1 when any input is 1 | 8 | T3 equation (1), one per units-decoder segment (7) |
 | 8 | NOT gate (inverter) | Triangle with a bubble | Output is the opposite of the input | 7 | T' and Q3' (2), units decoder B', C', D' (3), tens decoder U1', U0' (2) |
 | 9 | NOR gate, 2-input | OR body with a bubble | Output is 1 only when all inputs are 0 | 3 | SR latch (2), tens decoder segment f (1) |
@@ -306,7 +306,7 @@ This section defines every device used in the design: what it is, how it behaves
 
 ### Logic gates (combinational)
 
-#### 5. AND gate: 2-input (5 + 8 = 13) and 3-input (3 + 1 = 4)
+#### 5. AND gate: 2-input (4 + 8 = 12) and 3-input (4 + 1 = 5)
 
 - **Behaviour:** output is 1 only when all inputs are 1.
 - **Role:** builds the product terms of the simplified equations: the counter's T inputs, the carry, the tens toggle, the detector, and the decoder terms.
@@ -356,13 +356,13 @@ This section defines every device used in the design: what it is, how it behaves
 
 | Block               | Gates                                        |
 | ------------------- | -------------------------------------------- |
-| Counter and control | 3 AND3, 5 AND2, 1 OR2, 2 NOR2 (latch), 2 NOT |
+| Counter and control | 4 AND3, 4 AND2, 1 OR2, 2 NOR2 (latch), 2 NOT |
 | Units decoder       | 8 AND2, 1 AND3, 7 OR, 3 NOT                  |
 | Tens decoder        | 1 NOR2, 2 NOT, 1 constant                    |
 | Flip-flops          | 6 T flip-flops                               |
-| **Total**           | **13 AND2, 4 AND3, 8 OR, 7 NOT, 3 NOR2, 1 constant, 6 T flip-flops** |
+| **Total**           | **12 AND2, 5 AND3, 8 OR, 7 NOT, 3 NOR2, 1 constant, 6 T flip-flops** |
 
-Each count follows directly from the simplified equations in Sections 5 and 6. Shared product terms are built once and reused, for example Q3·Q0 is used in both T3 and the carry, and B'D' and CD' are each shared by several decoder segments.
+Each count follows directly from the simplified equations in Sections 5 and 6 and matches the gates in the Logisim file. Shared product terms are built once and reused: B'D' and CD' are each shared by several decoder segments. In the units counter, the carry C = EN·Q3·Q0 is built as its own 3-input AND gate rather than reusing the Q3·Q0 term inside T3 (Section 6.2 explains why).
 
 ---
 
@@ -607,7 +607,7 @@ All four maps have rows Q3Q2 and columns Q1Q0. They are taken from the T3–T0 c
 | T2 | **EN · Q1 · Q0** |
 | T3 | **EN · (Q2·Q1·Q0 + Q3·Q0)** |
 
-The term Q3·Q0 in T3 is built once and reused for the carry (Section 6.2). With D flip-flops, the enable would instead need each D input to choose between the next state and the present state (D = EN·Q+ + EN'·Q), which is a 2-to-1 multiplexer per bit. This is one reason T flip-flops were chosen. Without the don't-cares for states 10–15, T3 alone would need the full terms Q3'Q2Q1Q0 + Q3Q2'Q1'Q0.
+The carry uses the same Q3·Q0 product, but in the circuit it has its own gate (Section 6.2). With D flip-flops, the enable would instead need each D input to choose between the next state and the present state (D = EN·Q+ + EN'·Q), which is a 2-to-1 multiplexer per bit. This is one reason T flip-flops were chosen. Without the don't-cares for states 10–15, T3 alone would need the full terms Q3'Q2Q1Q0 + Q3Q2'Q1'Q0.
 
 ## 6.2 Carry (units = 9)
 
@@ -621,7 +621,9 @@ Without simplification, "units = 9" is the full minterm Q3·Q2'·Q1'·Q0 (binary
 | 10 | 0 | 1 | X | X |
 
 - Group of four: m9 + m11, m13, m15 (don't-cares) gives **Q3Q0**. The four-literal term reduces to two literals.
-- With the enable: **C = EN · Q3 · Q0**, built as EN AND (the Q3·Q0 term already made for T3).
+- With the enable: **C = EN · Q3 · Q0**, built as one 3-input AND gate.
+
+T3 also contains the product Q3·Q0, so the carry could have been built as EN AND (that Q3·Q0 term), using a 2-input gate instead of a 3-input one. The circuit keeps the carry on its own 3-input gate instead. The result is the same function and the same number of gates; only one gate has an extra input. Keeping it separate means the carry, which the tens counter depends on, can be read and tested on its own without tracing it back through the T3 logic. It also makes the equation C = EN·Q3·Q0 appear directly as one gate in Figure 7.3.
 
 ## 6.3 Tens counter (TU1, TU0)
 
@@ -842,7 +844,7 @@ Segment b is permanently on because digits 0, 1 and 2 all use it, so it is tied 
 
 The circuit was built in Logisim-evolution as one project file with a separate subcircuit for each block. Each subcircuit was built directly from the final equations in Section 6.8 and tested on its own before being connected in the main circuit. Pin labels use the names from Section 5.1. The diagrams below were exported with **File → Export Image**.
 
-%% Images go in docs/images/ with the file names used below. Export them from Logisim once each subcircuit is built (see local-docs/Logic Diagram Build Guide.md). %%
+%% Figures 7.1–7.8 exported 2026-12-08 from the saved .circ (File → Export Image, PNG, printer view, scale 200%). Re-export if a subcircuit changes. %%
 
 | Figure | Subcircuit | Block | Equations from |
 |---|---|---|---|
@@ -882,7 +884,7 @@ U0' (one NOT gate) drives segments a, d and e. U1' (one NOT gate) drives c. Segm
 
 **Inputs:** CLK, EN, CLR. **Outputs:** Q3, Q2, Q1, Q0 and the carry C.
 
-Four rising-edge T flip-flops share the same clock, which makes the counter synchronous. CLR drives every flip-flop's asynchronous reset (R). The toggle inputs follow Section 6.1: T0 = EN, T1 = EN·Q3'·Q0, T2 = EN·Q1·Q0 and T3 = EN·(Q2·Q1·Q0 + Q3·Q0). The Q3·Q0 term is built once and shared between T3 and the carry, C = EN·Q3·Q0. This subcircuit uses 3 AND3, 3 AND2, 1 OR2 and 1 NOT gate. The flip-flops are labelled FF0–FF3, and tunnels (CLK, EN, CLR, Q0–Q3, T1–T3) carry the shared signals so the feedback wires from the flip-flop outputs to the gates do not cross the diagram.
+Four rising-edge T flip-flops share the same clock, which makes the counter synchronous. CLR drives every flip-flop's asynchronous reset (R). The toggle inputs follow Section 6.1: T0 = EN, T1 = EN·Q3'·Q0, T2 = EN·Q1·Q0 and T3 = EN·(Q2·Q1·Q0 + Q3·Q0). The carry C = EN·Q3·Q0 is a separate 3-input AND gate at the bottom of the diagram (Section 6.2). T1 uses a 3-input AND fed by Q3' (from the NOT gate), EN and Q0. T2 is a 3-input AND of EN, Q1 and Q0. T3 is built from a 3-input AND (Q2·Q1·Q0) and a 2-input AND (Q3·Q0) feeding a 2-input OR, followed by a 2-input AND with EN. This subcircuit uses 4 AND3, 2 AND2, 1 OR2 and 1 NOT gate. The flip-flops are labelled FF0–FF3, and tunnels (CLK, EN, CLR, Q0–Q3, T1–T3) carry the shared signals so the feedback wires from the flip-flop outputs to the gates do not cross the diagram.
 
 ## 7.4 Tens counter
 
@@ -925,9 +927,9 @@ One NOT gate forms T', which drives both CLR (the counters' asynchronous reset) 
 ![Figure 7.8: Complete system](images/fig7-8-main.png)
 *Figure 7.8: `main`, the complete Heart-Rate Medical Alert circuit*
 
-The main circuit connects the subcircuits as shown in the block diagram (Figure 1.1). The trigger switch T and the 1 Hz clock are on the left. The control block drives the counters' clear and enable. The units and tens counters feed their decoders, which drive the two 7-segment displays (tens on the left, units on the right). The detector reads U1 and Q0 and sets the alert latch, whose output lights the ALERT LED and, through ALERT_N, freezes the count at 21.
+The main circuit connects the subcircuits as shown in the block diagram (Figure 1.1). It is laid out in three rows, joined by named tunnels (CLK, EN, CLR, CARRY, Q0, U1, R, ALERT_N) instead of long wires. The top row is the units counter and its decoder and display, with the clock (CLOCKmain) below it on the left. The middle row is the tens counter, its decoder and display. The bottom row holds the trigger switch T and the control block, which drives the counters' clear and enable, then the detector, the alert latch and the ALERT LED. The units and tens counters feed their decoders, which drive the two 7-segment displays. The detector reads U1 and Q0 and sets the alert latch, whose output lights the ALERT LED and, through ALERT_N, freezes the count at 21.
 
-**Totals for the complete system:** 6 T flip-flops, 13 AND2, 4 AND3, 8 OR, 7 NOT and 3 NOR2 gates, 1 constant, 2 7-segment displays, 1 LED, 1 input pin and 1 clock (Section 4.4).
+**Totals for the complete system:** 6 T flip-flops, 12 AND2, 5 AND3, 8 OR, 7 NOT and 3 NOR2 gates, 1 constant, 2 7-segment displays, 1 LED, 1 input pin and 1 clock (Section 4.4).
 
 ---
 
@@ -941,8 +943,9 @@ Each subcircuit is tested on its own before it is connected in `main`, and the c
 - **The units decoder** is tested with a temporary test set-up in `main`: four input pins (`ta`–`td`) drive the `decoder_units` block, whose outputs drive a real 7-segment display. Stepping the inputs from 0000 to 1001 must show the digits 0 to 9. A Logisim test vector with the same ten rows is also provided (`logisim/tests/decoder_units_test.txt`, run with **Simulate → Test Vector**).
 - **Sequential blocks** (counters, latch) are tested by poking the clock and control inputs and checking each state against the state tables in Section 5.
 - **The complete system** runs with the Clock component at 1 tick high and 1 tick low and the tick frequency at 2 Hz, giving a 1 Hz clock (A2).
+- **Automated checks.** Besides the screenshots, every block was also checked with Logisim-evolution's command-line mode, which runs without the graphical interface. Test vectors (files listing inputs and expected outputs, one row per step) were written for `decoder_units`, `units_counter`, `tens_counter` and `alert_latch` in `logisim/tests/`. For the sequential blocks the rows are run in order without resetting, so the flip-flops keep their state between rows. The truth tables of `decoder_tens`, `detector` and `control` were printed by Logisim and compared with tables 5.7, 5.9 and 5.11. One script, `logisim/tests/run_all_tests.ps1`, runs all of these. To check that a passing result means something, one expected value was deliberately changed: the test then failed on exactly that row.
 
-%% Status as of 2026-12-08: passed so far are decoder_units digits 0, 2, 4, 5, 7, 9; decoder_tens 0, 1, 2; units_counter UC1–UC4; tens_counter TC1, TC2, TC4; detector (all four cases); and alert_latch (all seven steps). Still to do: decoder_units D1, D3, D6, D8; tens_counter TC3 (hold); control (not yet built); and the system tests in 8.3. Update the Actual/Result columns as each test is run, and add the screenshots to docs/images/. %%
+%% Status as of 2026-12-08: every subcircuit test in 8.2 has passed, and T1–T7 pass at signal level on the wired main (automated). Still to do: on-screen screenshots of T1–T7 (display and LED), T8 (stopwatch) and the timing diagram. %%
 
 ## 8.2 Subcircuit tests
 
@@ -954,7 +957,7 @@ Each subcircuit is tested on its own before it is connected in `main`, and the c
 | D5 | `decoder_units` | 0101 | Display shows 5 (segment d on, driven only by BC'D) | Display shows 5; segment d on, so AND gate 9 now works | **Pass** | Figure 8.5 |
 | D7 | `decoder_units` | 0111 | Display shows 7 (a, b, c only; d off) | Display shows 7; segment d off, so AND gate 9 no longer fires when C = 1 | **Pass** | Figure 8.4 |
 | D9 | `decoder_units` | 1001 | Display shows 9 (all segments except e) | Display shows 9 | **Pass** | Figure 8.6 |
-| D1, D3, D6, D8 | `decoder_units` | remaining digits | Display shows 1, 3, 6, 8 | | Pending | |
+| D1, D3, D6, D8 | `decoder_units` | 0001, 0011, 0110, 1000 | Segments for 1 (b, c), 3 (a, b, c, d, g), 6 (all but b), 8 (all) | Test vector `decoder_units_test.txt`: all 10 digits 0–9 pass (10 of 10 rows), including 1, 3, 6 and 8 | **Pass** | Test vector |
 | DT0 | `decoder_tens` | U1U0 = 00 | Display shows 0 (a–f on, g off) | Display shows 0; a–f = 1, g = 0 | **Pass** | Figure 8.7 |
 | DT1 | `decoder_tens` | U1U0 = 01 | Display shows 1 (b, c only) | Display shows 1; b = c = 1, others 0 | **Pass** | Figure 8.8 |
 | DT2 | `decoder_tens` | U1U0 = 10 | Display shows 2 (a, b, d, e, g) | Display shows 2; c = f = 0 | **Pass** | Figure 8.9 |
@@ -964,7 +967,7 @@ Each subcircuit is tested on its own before it is connected in `main`, and the c
 | UC4 | `units_counter` | CLR = 1 | Count clears to 0000 at once, without a clock edge | With EN = 0 (so the counter cannot count), CLR = 1 took the count from 5 to 0; it stayed at 0 after CLR returned to 0 | **Pass** | Figure 8.13 |
 | TC1 | `tens_counter` | C = 1, CLR = 0, one clock pulse from 0 | 00 → 01; display 1 | U1U0 = 01, display 1 | **Pass** | Figure 8.16 |
 | TC2 | `tens_counter` | C = 1, one more pulse | 01 → 10; display 2 | U1U0 = 10, display 2 | **Pass** | Figure 8.17 |
-| TC3 | `tens_counter` | at 2, set C = 0, then clock | Count holds at 2 | | Pending | |
+| TC3 | `tens_counter` | at 2, set C = 0, then clock | Count holds at 2 | Test vector `tens_counter_test.txt`: U1U0 stays 10 over two clock edges with C = 0 (10 of 10 rows pass, also repeating TC1, TC2 and TC4) | **Pass** | Test vector |
 | TC4 | `tens_counter` | CLR = 1 | Clears to 00 at once, without a clock edge | With C = 0 and CLR = 1, U1U0 = 00 and the display shows 0 | **Pass** | Figure 8.18 |
 | DET-00 | `detector` | U1 = 0, Q0 = 0 (counts 0–19) | DET = 0 | DET = 0 | **Pass** | Figure 8.19 |
 | DET-01 | `detector` | U1 = 0, Q0 = 1 (counts 0–19) | DET = 0 | DET = 0 | **Pass** | Figure 8.20 |
@@ -1095,16 +1098,18 @@ The control block was tested with all four combinations of its inputs T and ALER
 
 ## 8.3 System tests (complete circuit)
 
-| Test | Action | Expected | Actual | Result |
-|---|---|---|---|---|
-| T1 Idle | T = 0, clock running | Display 00, alert off | | Pending |
-| T2 Short fluctuation | T = 1 for about 8 s, then T = 0 | Counts 01…08, then resets to 00, no alert | | Pending |
-| T3 Just under limit | T = 1 until 20, then T = 0 | No alert, resets to 00 | | Pending |
-| T4 Sustained change | T = 1 past 20 s | Alert turns on at 21 | | Pending |
-| T5 After alert | Keep T = 1 | Display frozen at 21, alert stays on | | Pending |
-| T6 Recovery | T = 0 after the alert | Display 00, alert off | | Pending |
-| T7 Rollovers | Watch 09 → 10 and 19 → 20 | Tens digit advances once, units return to 0 | | Pending |
-| T8 Timing | Stopwatch over 20 counts | Within about 1 s | | Pending |
+`main` was first tested automatically (117 steps, all passed). A test vector cannot drive a Clock component or read a 7-segment display, so `run_all_tests.ps1` makes a temporary copy of the circuit. In the copy, the Clock is replaced by an input pin and output pins are attached to the existing tunnels Q0, U1, ALERT_N, CARRY, EN, CLR and R. The real circuit file is not changed. This proves the wiring between the blocks. The display and LED still have to be watched on screen, and those screenshots are the evidence for the "Display" part of each test.
+
+| Test                 | Action                          | Expected                                    | Actual (automated, signal level)                                        | Result                                        |
+| -------------------- | ------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------- |
+| T1 Idle              | T = 0, clock running            | Display 00, alert off                       | A clock edge with T = 0 leaves Q0 = U1 = 0; CLR = R = 1; ALERT_N = 1    | **Pass** (signal level); screenshot to add    |
+| T2 Short fluctuation | T = 1 for about 8 s, then T = 0 | Counts 01…08, then resets to 00, no alert   | Q0 alternates for 8 edges; ALERT_N stays 1; T = 0 clears Q0 and U1      | **Pass** (signal level); screenshot to add    |
+| T3 Just under limit  | T = 1 until 20, then T = 0      | No alert, resets to 00                      | At 20, U1 = 1 and Q0 = 0 so DET = 0 and ALERT_N stays 1; T = 0 clears   | **Pass** (signal level); screenshot to add    |
+| T4 Sustained change  | T = 1 past 20 s                 | Alert turns on at 21                        | On the 21st edge Q0 = 1, U1 = 1 and ALERT_N falls to 0 at once (EN = 0) | **Pass** (signal level); screenshot to add    |
+| T5 After alert       | Keep T = 1                      | Display frozen at 21, alert stays on        | Three more edges: Q0 = 1, U1 = 1 and ALERT_N = 0 unchanged              | **Pass** (signal level); screenshot to add    |
+| T6 Recovery          | T = 0 after the alert           | Display 00, alert off                       | T = 0 clears Q0 and U1 and resets the latch (ALERT_N = 1, EN = 1)       | **Pass** (signal level); screenshot to add    |
+| T7 Rollovers         | Watch 09 → 10 and 19 → 20       | Tens digit advances once, units return to 0 | CARRY = 1 only at counts 9 and 19; U1 becomes 1 on the edge after 19    | **Pass** (signal level); display check to add |
+| T8 Timing            | Stopwatch over 20 counts        | Within about 1 s                            | Needs the real Clock at 2 Hz; cannot be automated                       | Pending                                       |
 
 ## 8.4 Problems found during the build and how they were fixed
 
@@ -1119,6 +1124,7 @@ The control block was tested with all four combinations of its inputs T and ALER
 | 7 | 2026-12-08 | Found by inspecting the saved `.circ` file: AND gate 9 (BC'D) computed B·D, so digit 7 would light segment d | Number Of Inputs left at the default 2, and the C' wire had a gap before the gate | Gate 9 set to 3 inputs and the C' wire redrawn as one continuous wire to the middle input (checked in the saved file). Tests D5 and D7 pass (Figures 8.5 and 8.4) |
 | 8 | 2026-12-08 | In `alert_latch`, S was first wired to the NOR gate whose output is ALERT | S and R had been placed on the wrong gates; with this wiring S = 1 would have cleared the alert instead of setting it | Wire removed; R connected to the ALERT gate and S to the ALERT_N gate, as in ALERT = (R + ALERT_N)', ALERT_N = (S + ALERT)' |
 | 9 | 2026-12-08 | Every wire in `alert_latch` turned red (E) as soon as the feedback loop was complete | With S = R = 0 the latch had never been set or reset, so each NOR kept changing the other's input and the simulator reported an oscillation | Not a wiring fault: poking R = 1 once resets the latch and it is stable from then on. In `main` this cannot happen, because T = 0 at start-up gives R = 1 (A8) |
+| 10 | 2026-12-08 | After the `control` commit (`a4a8dcc`), the `alert_latch` subcircuit in the shared file was empty | The file was saved from an older copy that did not yet contain Romecia's latch, so saving it overwrote her work | Romecia restored `alert_latch` from the earlier commit and kept the new `control` (`1bb07af`). Lesson: pull before opening the `.circ`, and check the other member's subcircuits are still there before committing |
 
 ---
 # Limitations & Improvements
@@ -1146,22 +1152,22 @@ The control block was tested with all four combinations of its inputs T and ALER
 - The 7-segment display's pins are not in a–g order (problem 6).
 - Simple actions such as using the Poke tool to change an input, reading red (conflict) and blue (floating) wires, and recognising that a red latch was an oscillation, not a wiring fault (problem 9), all had to be learned along the way.
 
-**Sharing one circuit file through Git.** The whole design lives in one `.circ` file, which is XML. When both of us edited it on the same day, Git could not merge the changes cleanly. We had to resolve merge conflicts (commits `30413fb` and `0a5ca21`, 7 Dec) and a "divergent branches" pull error (8 Dec). Logisim also writes an autosave file that was committed by mistake and had to be removed from tracking (`855aa64`). Better practice would have been to agree who edits which subcircuit, pull before every session, and add the autosave file to `.gitignore` from the start.
+**Sharing one circuit file through Git.** The whole design lives in one `.circ` file, which is XML. When both of us edited it on the same day, Git could not merge the changes cleanly. We had to resolve merge conflicts (commits `30413fb` and `0a5ca21`, 7 Dec) and a "divergent branches" pull error (8 Dec). Logisim also writes an autosave file that was committed by mistake and had to be removed from tracking (`855aa64`). Once, saving from an out-of-date copy of the file wiped a subcircuit the other member had just built, and it had to be restored from Git (problem 10 in 8.4). Better practice would have been to agree who edits which subcircuit, pull before every session, and add the autosave file to `.gitignore` from the start.
 
-**Time.** Most of the building and all of the testing happened between 30 November and 8 December. Because of this, some tests in section 8 are still pending: decoder_units digits 1, 3, 6 and 8, the tens_counter hold test, and system tests T1–T8 on the fully wired `main`.
+**Time.** Most of the building and all of the testing happened between 30 November and 8 December. Because of this, the system tests on the fully wired `main` were only run automatically, at signal level. The on-screen screenshots of T1–T7, the stopwatch timing test T8 and the timing diagram are still to be added. Some later results (decoder digits 1, 3, 6, 8 and the tens_counter hold) also rely on test vectors rather than screenshots.
 
-**Hand-drawn K-maps and the circuit drifting from the report.** The simplification in section 6 was done by hand. The built circuit sometimes differs slightly from the report. For example, the units counter uses its own AND3 for the carry instead of sharing Q3·Q0 as section 6.2 describes. Using Logisim's Combinational Analysis tool to check each block against its truth table would catch this earlier.
+**Hand-drawn K-maps and the circuit drifting from the report.** The simplification in section 6 was done by hand. The built circuit sometimes drifted from the report. For example, the units counter was built with its own AND3 for the carry, while the report first said Q3·Q0 was shared with T3. This was only noticed when the figures were exported, and the gate counts in sections 4, 6 and 7 had to be corrected afterwards. Using Logisim's Combinational Analysis tool, or counting the gates in the saved file, after each block was built would have caught this earlier.
 
 --- 
 
 # Member Contributions
 
-The dates below come from the project's Git commit history (38 commits from 29 November to 8 December 2026).
+The dates below come from the project's Git commit history (42 commits from 29 November to 8 December 2026: 26 by Anthony Granston and 16 by Romecia Holness; merge commits are counted for the member who made them).
 
 | Member | Report sections | Logisim work | Testing and evidence | Other |
 |---|---|---|---|---|
-| **Anthony Granston** | Introduction (29 Nov); Assumptions, Devices & Components, Truth & State Tables, Simplification (30 Nov); Simulation & Testing write-up and test status (8 Dec) | Started the Logisim file and layout (30 Nov); built `decoder_units` (30 Nov); fixed `decoder_units` wiring and AND gate 9 (8 Dec); added `decoder_tens` and `units_counter` to `main` for testing (8 Dec); built `control` (8 Dec) | Decoder tests (units digits 0, 2, 4, 5, 7, 9; tens 0, 1, 2); counter tests (UC1–UC4, TC1, TC2, TC4); control tests (CTL-00 to CTL-11), all with screenshot evidence (8 Dec) | Set up the repository, README and to-do tracker (29–30 Nov); wrote the logic diagram build guide (30 Nov); resolved merge conflicts and merged both members' work into `main` (7–8 Dec); removed the autosave file from tracking |
-| **Romecia Holness** | Design Rationale and the first draft of the Devices & Components and Truth Tables sections (29 Nov); report revisions (29–30 Nov) | Built `decoder_tens` (1 Dec), `units_counter` (2 Dec) and `tens_counter` (5 Dec); built `detector` and `alert_latch` (8 Dec) | Detector tests (DET-00, 01, 10, 11) and all 7 alert_latch steps with screenshot evidence (8 Dec) | Wrote the build and test guide for `detector`, `alert_latch` and `control` (8 Dec); fixed staging and file issues during the 30 Nov build session |
+| **Anthony Granston** | Introduction (29 Nov); Assumptions, Devices & Components, Truth & State Tables, Simplification (30 Nov); Simulation & Testing write-up and test status (8 Dec) | Started the Logisim file and layout (30 Nov); built `decoder_units` (30 Nov); fixed `decoder_units` wiring and AND gate 9 (8 Dec); added `decoder_tens` and `units_counter` to `main` for testing (8 Dec); built `control` (8 Dec); wired the complete system in `main` (8 Dec, work in progress) | Decoder tests (units digits 0, 2, 4, 5, 7, 9; tens 0, 1, 2); counter tests (UC1–UC4, TC1, TC2, TC4); control tests (CTL-00 to CTL-11), all with screenshot evidence (8 Dec) | Set up the repository, README and to-do tracker (29–30 Nov); wrote step-by-step build notes for the subcircuits (30 Nov); resolved merge conflicts and merged both members' work into `main` (7–8 Dec); removed the autosave file from tracking |
+| **Romecia Holness** | Design Rationale and the first draft of the Devices & Components and Truth Tables sections (29 Nov); report revisions (29–30 Nov) | Built `decoder_tens` (1 Dec), `units_counter` (2 Dec) and `tens_counter` (5 Dec); built `detector` and `alert_latch` (8 Dec); restored `alert_latch` after it was overwritten by a stale save (8 Dec, problem 10 in 8.4) | Detector tests (DET-00, 01, 10, 11) and all 7 alert_latch steps with screenshot evidence (8 Dec) | Wrote step-by-step build and test notes for `detector`, `alert_latch` and `control` (8 Dec); fixed staging and file issues during the 30 Nov build session |
 
 **Shared work.** Both members agreed the overall design (BCD counters, the count-21 limit and the NOR latch), checked each other's subcircuits when they were merged, and used the same Logisim-evolution version (v5.0.0) so the file opened the same way on both machines.
 
@@ -1192,8 +1198,8 @@ Urias, O. M. (2025, March 28). _The S-R Latch (Quickstart tutorial)_. Build Elec
 | Simulation file | `logisim/Group11_HeartRateAlert.circ` |
 | Simulator | Logisim-evolution v5.0.0 (both group members use the same version) |
 | Subcircuits | `main`, `decoder_units`, `decoder_tens`, `units_counter`, `tens_counter`, `detector`, `alert_latch`, `control` |
-| Test vector | `logisim/tests/decoder_units_test.txt` (digits 0–9 for `decoder_units`) |
-| Build guide | `docs/logic-diagram-build-guide.md` |
+| Test vectors | `logisim/tests/decoder_units_test.txt` (digits 0–9), `units_counter_test.txt` (count 0–9, carry, rollover, hold, clear), `tens_counter_test.txt` (0–2, hold, clear), `alert_latch_test.txt` (reset, hold, set, hold, reset) |
+| Test runner | `logisim/tests/run_all_tests.ps1`: runs all test vectors, prints the truth tables of `decoder_tens`, `detector` and `control`, and runs the 117-step system test of `main` (T1–T7) without opening the GUI |
 
 **How to run the simulation**
 

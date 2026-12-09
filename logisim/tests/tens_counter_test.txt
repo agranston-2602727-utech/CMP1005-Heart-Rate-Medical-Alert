@@ -1,0 +1,16 @@
+# Sequential test vector for tens_counter (report tables 5.6 and 8.2: TC1-TC4)
+# Run: Simulate -> Test Vector... on tens_counter, or headless:
+#   logisim-evolution.exe -w tens_counter logisim/tests/tens_counter_test.txt logisim/Group11_HeartRateAlert.circ
+# Rows in the same <Set> run in <Seq> order without resetting, so the flip-flops keep their state.
+# The clock is the CLK input pin: a 0 -> 1 change between rows is one rising edge.
+<Set> <Seq> CLR C CLK U1 U0
+1     1         1   0 0   0  0
+1     2         0   1 0   0  0
+1     3         0   1 1   0  1
+1     4         0   1 0   0  1
+1     5         0   1 1   1  0
+1     6         0   0 0   1  0
+1     7         0   0 1   1  0
+1     8         0   0 0   1  0
+1     9         0   0 1   1  0
+1     10        1   0 0   0  0
