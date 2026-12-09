@@ -20,8 +20,6 @@ The circuit is built from T flip-flop BCD counters, BCD-to-7-segment decoders, a
 
 ## How to download the project
 
-You only need **one** of the options below. Option 1 is the easiest if you have never used Git.
-
 Repository page: <https://github.com/agranston-2602727-utech/CMP1005-Heart-Rate-Medical-Alert>
 
 > If the page says **404 / not found**, the repository is private: sign in to GitHub with an account that has been given access, then open the link again.
@@ -34,57 +32,7 @@ Repository page: <https://github.com/agranston-2602727-utech/CMP1005-Heart-Rate-
 4. Right-click the ZIP file and choose **Extract All…** (Windows) or double-click it (macOS), then choose where to put the folder.
 5. Open the extracted folder. The circuit is in `logisim\Group11_HeartRateAlert.circ`.
 
-A ZIP is a one-time copy: it does not update. Download it again to get later changes.
 
-### Option 2: Clone with Git (keeps a copy you can update)
-
-1. Install Git from <https://git-scm.com/downloads> if you do not have it (check with `git --version`).
-2. Open a terminal (PowerShell on Windows, Terminal on macOS) and go to the folder where you want the project, for example:
-
-   ```powershell
-   cd $HOME\Documents
-   ```
-
-3. Download (clone) the repository:
-
-   ```powershell
-   git clone https://github.com/agranston-2602727-utech/CMP1005-Heart-Rate-Medical-Alert.git
-   ```
-
-   If it asks you to sign in, sign in with your GitHub account (a browser window may open).
-4. Move into the project folder:
-
-   ```powershell
-   cd CMP1005-Heart-Rate-Medical-Alert
-   ```
-
-5. Later, to get the newest version:
-
-   ```powershell
-   git pull
-   ```
-
-### Option 3: GitHub Desktop (Git with buttons instead of commands)
-
-1. Install GitHub Desktop from <https://desktop.github.com> and sign in with your GitHub account.
-2. On the repository page, click the green **Code** button, then **Open with GitHub Desktop**.
-3. Choose a local folder and click **Clone**.
-4. To get later changes, click **Fetch origin**, then **Pull origin**.
-
-## How to open and run the circuit
-
-1. Install **Logisim-evolution v5.0.0** from <https://github.com/logisim-evolution/logisim-evolution/releases> (the circuit was built with this version).
-2. In Logisim-evolution choose **File → Open** and select `logisim/Group11_HeartRateAlert.circ`.
-3. Double-click **`main`** in the circuit list on the left.
-4. Choose **Simulate → Auto-Tick Frequency → 2 Hz** (a 1 Hz clock), then **Simulate → Auto-Tick Enabled** (Ctrl+K).
-5. With the Poke tool (the hand), click the input **T** to set it to 1 (heart rate changed) or 0 (normal). Watch the seconds display and the ALERT LED: the alert turns on at 21 seconds and clears when T returns to 0.
-
-### Run the automated tests (optional, Windows)
-
-From the project folder, with Logisim-evolution installed in the default location:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File logisim/tests/run_all_tests.ps1
 ```
 
 This runs every subcircuit test vector and a 117-step test of the complete system, without opening the Logisim window.
